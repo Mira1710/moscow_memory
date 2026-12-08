@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_27_004500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_003000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -49,6 +49,53 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_27_004500) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_launch_subscriptions_on_email", unique: true
+  end
+
+  create_table "mini_app_journals", force: :cascade do |t|
+    t.string "visitor_token", null: false
+    t.string "mode", default: "online", null: false
+    t.jsonb "completed_stops", default: [], null: false
+    t.datetime "signed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["visitor_token"], name: "index_mini_app_journals_on_visitor_token", unique: true
+  end
+
+  create_table "mini_app_observations", force: :cascade do |t|
+    t.bigint "mini_app_journal_id", null: false
+    t.string "stop_key", null: false
+    t.text "body", null: false
+    t.string "photo"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["mini_app_journal_id"], name: "index_mini_app_observations_on_mini_app_journal_id"
+  end
+
+  create_table "mini_app_petitions", force: :cascade do |t|
+    t.bigint "place_id"
+    t.bigint "mini_app_journal_id"
+    t.string "seed_key"
+    t.string "title", null: false
+    t.string "place_name", null: false
+    t.string "address", null: false
+    t.text "description", null: false
+    t.string "petition_url"
+    t.integer "demo_supporters_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["mini_app_journal_id"], name: "index_mini_app_petitions_on_mini_app_journal_id"
+    t.index ["place_id"], name: "index_mini_app_petitions_on_place_id"
+    t.index ["seed_key"], name: "index_mini_app_petitions_on_seed_key", unique: true
+  end
+
+  create_table "mini_app_signatures", force: :cascade do |t|
+    t.bigint "mini_app_petition_id", null: false
+    t.bigint "mini_app_journal_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["mini_app_journal_id"], name: "index_mini_app_signatures_on_mini_app_journal_id"
+    t.index ["mini_app_petition_id", "mini_app_journal_id"], name: "index_mini_app_signatures_on_petition_and_journal", unique: true
+    t.index ["mini_app_petition_id"], name: "index_mini_app_signatures_on_mini_app_petition_id"
   end
 
   create_table "places", force: :cascade do |t|
@@ -121,6 +168,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_27_004500) do
   end
 
   add_foreign_key "historical_states", "places"
+  add_foreign_key "mini_app_observations", "mini_app_journals"
+  add_foreign_key "mini_app_petitions", "mini_app_journals"
+  add_foreign_key "mini_app_petitions", "places"
+  add_foreign_key "mini_app_signatures", "mini_app_journals"
+  add_foreign_key "mini_app_signatures", "mini_app_petitions"
   add_foreign_key "profile_submissions", "users"
   add_foreign_key "saved_places", "places"
   add_foreign_key "saved_places", "users"

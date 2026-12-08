@@ -1,0 +1,213 @@
+<div class="api-status" data-api-status role="status">Загрузка данных…</div>
+<button type="button" data-api-retry hidden>Повторить загрузку</button>
+<noscript><p>Для загрузки маршрутов включите JavaScript в браузере.</p></noscript>
+
+<% stops = @stops %>
+
+<% if @section == "walks" %>
+  <% completed_stops = @journal.completed_stops %>
+  <% online = @journal.mode == "online" %>
+
+  <section class="hero">
+    <p class="eyebrow">Прогулка по Москве</p>
+    <h1>Четыре слоя<br>Москвы</h1>
+    <p>Маршрут от Зарядья до Шаболовки с историями мест и заданиями для наблюдений.</p>
+    <div class="tags">
+      <span data-stop-count>Загрузка остановок…</span>
+      <span>Пешком и на транспорте</span>
+      <span>В своём темпе</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Формат прогулки</h2>
+
+    <div class="modes">
+      <% { "online" => "Онлайн", "city" => "В городе" }.each do |mode, label| %>
+        <%= form_with url: mini_app_mode_path, local: true do %>
+          <%= hidden_field_tag :mode, mode %>
+          <button type="submit"
+                  class="<%= "selected" if @journal.mode == mode %>"
+                  aria-pressed="<%= @journal.mode == mode %>">
+            <%= label %>
+          </button>
+        <% end %>
+      <% end %>
+    </div>
+
+    <% if online %>
+      <p>Изучайте истории и фотографии из дома. Отмечайте остановки после знакомства с материалами.</p>
+    <% else %>
+      <p>Проходите остановки по порядку и отмечайте посещённые места. Геолокация не используется. Здания можно осмотреть с улицы, а возможность входа нужно уточнять отдельно.</p>
+    <% end %>
+
+    <strong data-progress-label>Загрузка прогресса…</strong>
+    <progress data-progress max="<%= [stops.size, 1].max %>"
+              value="<%= completed_stops.size %>"
+              aria-label="Прогресс прогулки"></progress>
+  </section>
+
+  <div data-stops></div>
+
+  <section class="summary panel" data-summary hidden>
+    <p class="eyebrow">Прогулка завершена</p>
+    <h2>Все остановки пройдены</h2>
+    <p data-summary-text></p>
+    <%= link_to "Открыть дневник", mini_app_path(section: "observations") %>
+  </section>
+
+  <template data-stop-template>
+    <article class="stop panel">
+      <p class="eyebrow" data-stop-number></p>
+      <h2 data-stop-name></h2>
+      <p class="address" data-stop-address></p>
+      <div class="comparison">
+        <figure data-archive hidden>
+          <figcaption>Тогда</figcaption>
+          <img loading="lazy" data-archive-image>
+        </figure>
+        <figure data-current hidden>
+          <figcaption>Сейчас</figcaption>
+          <img loading="lazy" data-current-image>
+        </figure>
+      </div>
+      <h3>История места</h3>
+      <p class="note" data-stop-history></p>
+      <p class="note sources" data-stop-sources hidden></p>
+      <blockquote data-stop-task></blockquote>
+      <p><a data-map-link hidden>Показать на карте</a></p>
+      <div class="actions">
+        <%= form_with url: mini_app_complete_path, local: true, html: { "data-complete-form" => true } do %>
+          <%= hidden_field_tag :stop_key, "", data: { stop_key: true } %>
+          <button type="submit">Отметить прохождение</button>
+        <% end %>
+        <span class="done" data-stop-done hidden>✓ Пройдено</span>
+        <a data-observation-link>Записать наблюдение</a>
+      </div>
+      <p data-petition-link hidden>
+        <%= link_to "Петиция о сохранении башни", mini_app_path(section: "petitions") %>
+      </p>
+    </article>
+  </template>
+
+<% elsif @section == "petitions" %>
+  <section class="hero">
+    <p class="eyebrow">Сохранение городского наследия</p>
+    <h1>Петиции</h1>
+    <p>Инициативы в поддержку исторических мест Москвы.</p>
+  </section>
+
+  <details class="panel petition-form" <%= "open" if @petition.errors.any? %>>
+    <summary>Добавить место</summary>
+    <h2>Новое место</h2>
+
+    <% if @petition.errors.any? %>
+      <div role="alert">
+        <p>Проверьте заполнение формы:</p>
+        <ul>
+          <% @petition.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <%= form_with model: @petition, scope: :petition, url: mini_app_petitions_path, local: true do |form| %>
+      <%= form.label :title, "Название инициативы" %>
+      <%= form.text_field :title, required: true, maxlength: 200 %>
+
+      <%= form.label :place_name, "Название места" %>
+      <%= form.text_field :place_name, required: true, maxlength: 200 %>
+
+      <%= form.label :address, "Адрес" %>
+      <%= form.text_field :address, required: true, maxlength: 200 %>
+
+      <%= form.label :description, "Почему место важно и что нужно сохранить" %>
+      <%= form.text_area :description, required: true, maxlength: 5000, rows: 5 %>
+
+      <%= form.label :petition_url, "Ссылка на петицию (если есть)" %>
+      <%= form.url_field :petition_url, maxlength: 1000, placeholder: "https://" %>
+
+      <button type="submit">Добавить место</button>
+    <% end %>
+  </details>
+
+  <div data-petitions></div>
+  <p data-share-status role="status" hidden></p>
+
+  <template data-petition-template>
+    <article class="panel petition-card">
+      <p class="eyebrow" data-petition-place></p>
+      <h2 data-petition-title></h2>
+      <p class="address" data-petition-address></p>
+      <img data-petition-image hidden loading="lazy">
+      <p class="note" data-petition-description></p>
+
+      <div class="petition-statistics">
+        <strong data-petition-count></strong>
+        <span>чел. подписали петицию</span>
+      </div>
+
+      <div class="actions">
+        <%= form_with url: mini_app_sign_path, local: true, html: { "data-petition-sign-form" => true } do %>
+          <%= hidden_field_tag :petition_id, "", data: { petition_id: true } %>
+          <button type="submit">Поддержать сохранение</button>
+        <% end %>
+        <span class="done" data-petition-signed hidden>✓ Вы поддержали</span>
+        <a data-petition-external hidden target="_blank" rel="noopener noreferrer">Подписать петицию</a>
+        <button type="button" class="share-button" data-petition-share>Поделиться</button>
+      </div>
+      <input class="share-url" data-share-url readonly hidden aria-label="Ссылка на инициативу">
+    </article>
+  </template>
+
+<% else %>
+  <section class="hero">
+    <p class="eyebrow">Личный дневник</p>
+    <h1>Наблюдения</h1>
+    <p>Фотографии и заметки о местах, которые вы изучили.</p>
+  </section>
+
+  <section class="panel" id="new-observation">
+    <h2>Новое наблюдение</h2>
+
+    <% if @observation.errors.any? %>
+      <div role="alert">
+        <p>Не удалось сохранить наблюдение:</p>
+        <ul>
+          <% @observation.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <%= form_with model: @observation, scope: :observation,
+                  url: mini_app_observations_path, local: true,
+                  html: { multipart: true } do |form| %>
+      <%= form.label :stop_key, "Место" %>
+      <%= form.select :stop_key,
+                      stops.map { |stop| [stop[:name], stop[:key]] },
+                      selected: @observation.stop_key.presence || params[:stop_key] %>
+
+      <%= form.label :body, "Ваша заметка" %>
+      <%= form.text_area :body, required: true, maxlength: 5000, rows: 5 %>
+
+      <%= form.label :photo, "Фото — JPEG, PNG или WebP до 20 МБ (необязательно)" %>
+      <%= form.file_field :photo, accept: "image/jpeg,image/png,image/webp" %>
+
+      <button type="submit">Сохранить в дневник</button>
+    <% end %>
+  </section>
+
+  <div data-observations></div>
+
+  <template data-observation-template>
+    <article class="panel">
+      <p class="eyebrow" data-observation-date></p>
+      <h2 data-observation-place></h2>
+      <p class="note" data-observation-body></p>
+      <img data-observation-photo hidden loading="lazy">
+    </article>
+  </template>
+<% end %>

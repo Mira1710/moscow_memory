@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <title>Москведение · Mini App</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+  <%= stylesheet_link_tag "mini_app" %>
+  <%= javascript_importmap_tags "mini_app" %>
+</head>
+<body class="mini-app" data-mini-app-api="/api/v1/mini-app" data-section="<%= @section %>">
+  <main class="mini-shell">
+    <header class="masthead"><a href="<%= mini_app_path %>">МОСКВЕДЕНИЕ <span> / MINI APP</span></a><a href="/">На сайт ↗</a></header>
+    <nav aria-label="Разделы"><% [["walks", "Прогулки"], ["petitions", "Петиции"], ["observations", "Наблюдения"]].each do |key, label| %><%= link_to label, mini_app_path(section: key), aria: { current: @section == key ? "page" : nil } %><% end %></nav>
+    <% flash.each do |kind, message| %><p class="flash" role="status"><%= message %></p><% end %>
+    <%= yield %>
+  </main>
+</body>
+</html>

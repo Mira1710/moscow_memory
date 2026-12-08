@@ -1,4 +1,13 @@
 Rails.application.routes.draw do
+  get "mini-app", to: "mini_app#show", as: :mini_app
+  post "mini-app/mode", to: "mini_app#mode", as: :mini_app_mode
+  post "mini-app/complete", to: "mini_app#complete", as: :mini_app_complete
+  post "mini-app/petitions", to: "mini_app#create_petition", as: :mini_app_petitions
+  post "mini-app/sign", to: "mini_app#sign", as: :mini_app_sign
+  post "mini-app/observations", to: "mini_app#observe", as: :mini_app_observations
+  get "mini-app/observations/:id/photo", to: "mini_app#photo", as: :mini_app_photo
+  get "api/v1/mini-app", to: "mini_app#api", defaults: { format: :json }
+
   delete "tab_session", to: "tab_sessions#destroy"
   post "launch_subscriptions", to: "launch_subscriptions#create", as: :launch_subscriptions
 
