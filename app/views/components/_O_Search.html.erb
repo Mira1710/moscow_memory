@@ -1,0 +1,12 @@
+<% map_search = local_assigns[:map_search] %>
+<%= form_with url: (map_search ? memory_map_path : root_path(anchor: "search-results")), method: :get,
+    class: ["O_Search", "home-search", ("atlas-search" if map_search)], role: "search",
+    data: (map_search ? { action: "submit->memory-map#search" } : {}) do |form| %>
+  <%= image_tag "poisk.png", alt: "", width: 100, height: 70, class: "home-search-image" %>
+  <%= form.label :q, (map_search ? "Найти место на карте" : "Найти место или район"), class: "home-visually-hidden" %>
+  <%= form.search_field :q, value: @query, placeholder: "Найти...", maxlength: 200,
+      data: (map_search ? { memory_map_target: "search", action: "input->memory-map#filter" } : {}) %>
+  <button class="home-search-submit" type="submit" aria-label="Найти">
+    <%= render "components/Q_Search" %>
+  </button>
+<% end %>

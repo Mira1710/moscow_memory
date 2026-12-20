@@ -1,0 +1,22 @@
+<section class="design-profile-section">
+  <div class="design-section-heading"><h2>Мои инициативы</h2><%= link_to "Создать петицию →", new_petition_draft_path, class: "A_Button home-button" %></div>
+  <div class="design-grid">
+    <% @submissions.select { |item| item.kind == "petition" }.each do |item| %>
+      <%= render "components/M_Card", destination: profile_path(tab: "petitions"), title: item.title, description: item.description, tag: ProfileSubmission::STATUSES[item.status] %>
+    <% end %>
+    <% current_user.petition_drafts.where(submitted_at: nil).order(updated_at: :desc).each do |draft| %>
+      <%= render "components/M_Card", destination: edit_petition_draft_path(draft, step: draft.step), title: draft.data["title"].presence || "Новая инициатива", description: draft.data["address"], tag: "Черновик" %>
+    <% end %>
+  </div>
+</section>
+<section class="design-profile-section">
+  <h2>Подписанные петиции</h2>
+  <div class="design-grid">
+    <% @signed_petitions.each do |petition| %>
+      <%= render "components/M_Card", destination: memory_map_path(mode: "threatened", item: "petition-#{petition.id}"), title: petition.title, description: design_card_description(petition), image: design_card_image(petition) %>
+    <% end %>
+  </div>
+  <% if @signed_petitions.empty? %>
+    <p class="design-empty">Вы ещё не подписали ни одной петиции.</p>
+  <% end %>
+</section>

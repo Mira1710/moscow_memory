@@ -1,4 +1,4 @@
-  <aside class="sidebar">
+<aside class="sidebar">
     <%= link_to root_path, class: "logo", aria: { label: "Москведение — главная" } do %>
       <% if Rails.root.join("app/assets/images/logo.svg").file? %>
         <%= image_tag "logo.svg", alt: "Москведение" %>
@@ -6,7 +6,7 @@
     <% end %>
     <nav aria-label="Основное меню" id="<%= { "map" => "mobile-map-navigation", "routes" => "routes-navigation", "articles" => "articles-navigation", "profile" => "profile-navigation", "about" => "about-navigation" }[active_section] %>">
       <% [
-        ["Карта", root_path, "map"],
+        ["Карта", memory_map_path, "map"],
         ["Маршруты", walking_routes_path, "routes"],
         ["Статьи", articles_path, "articles"],
         ["Форум", forum_path, "forum"],

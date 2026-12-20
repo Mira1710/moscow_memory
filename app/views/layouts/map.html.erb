@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <title>Карта Москвы — Москведение</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "main", "adaptive", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="home-page atlas-page" data-controller="memory-map"
+        data-mode="<%= @mode %>" data-initial-item="<%= @initial_item %>"
+        data-memory-map-key-value="<%= ENV.fetch('YANDEX_MAPS_API_KEY', '') %>"
+        data-action="click@document->memory-map#closeFilters keydown.esc@window->memory-map#closeFilters keydown.esc@window->memory-map#close turbo:before-cache@document->memory-map#teardown">
+    <%= render "components/M_Menu" %>
+    <% if notice %>
+      <p class="atlas-flash" role="status"><%= notice %></p>
+    <% end %>
+    <%= yield %>
+  </body>
+</html>

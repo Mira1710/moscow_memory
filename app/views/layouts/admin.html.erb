@@ -1,6 +1,8 @@
 <% content_for :content do %>
   <div <%= 'data-account-role="admin" style="visibility:hidden"'.html_safe if admin_signed_in? %> class="admin-shell <%= "admin-auth-screen" unless admin_signed_in? %>">
-    <% if admin_signed_in? %><%= render "admin/shared/sidebar" %><% end %>
+    <% if admin_signed_in? %>
+      <%= render "admin/shared/sidebar" %>
+    <% end %>
     <main class="admin-main">
       <header class="admin-topbar">
         <span class="admin-brand">Москведение <span>· Админка</span></span>

@@ -1,0 +1,10 @@
+<section class="O_MarkMenu map-places" aria-label="Метки">
+  <button class="panel-toggle" type="button" data-action="memory-map#togglePanel" aria-expanded="true" aria-controls="memory-place-list">Метки <span aria-hidden="true">×</span></button>
+  <div id="memory-place-list" class="place-list">
+    <div class="category-list" role="group" aria-label="Категории меток">
+      <% @map_categories.each do |key, label| %>
+        <%= render "components/M_MarkMenuPoint", key: key, label: label %>
+      <% end %>
+    </div>
+  </div>
+</section>

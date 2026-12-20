@@ -1,0 +1,8 @@
+<p>От чьего имени публикуется обращение?</p>
+<% ["Физическое лицо", "Инициативная группа", "Организация"].each do |type| %>
+  <label class="design-choice"><%= form.radio_button :author_type, type, checked: (@draft.data["author_type"] || "Физическое лицо") == type %><span><%= type %></span></label>
+<% end %>
+<p>Контактные данные нужны для проверки инициативы и связи с модератором. Они не будут отображаться на публичной странице.</p>
+<%= form.label :author_name, "Имя инициатора или название организации" %><%= form.text_field :author_name, value: @draft.data["author_name"] || current_user.name, maxlength: 200, required: true %>
+<%= form.label :author_email, "Контактная почта" %><%= form.email_field :author_email, value: @draft.data["author_email"] || current_user.email, required: true %>
+<label class="design-choice"><%= form.check_box :consent, checked: @draft.data["consent"] == "1", required: true %><span>Согласен на обработку контактных данных для проверки инициативы.</span></label>

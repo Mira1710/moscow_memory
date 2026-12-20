@@ -1,0 +1,20 @@
+<p>Инициатива должна опираться на факты, особенно когда речь идёт о конкретных угрозах объекту. Назовите загружаемые материалы, дайте краткое описание и укажите источник для проверки модератором.</p>
+<div class="design-upload-types">
+  <% [["Фотографии", "Архивные и современные"], ["Документы", "Планы, карты, обращения"], ["Проект застройки", "Визуализации и схемы"]].each do |title, description| %>
+    <button type="button" class="M_MediaUpload design-upload-tile" data-action="materials#open"><span class="design-upload-plus">+</span><b><%= title %></b><span><%= description %></span></button>
+  <% end %>
+  <a class="M_MediaUpload design-upload-tile" href="#petition_draft_links"><span class="design-upload-plus">↗</span><b>Ссылки</b><span>Официальные источники</span></a>
+</div>
+<%= form.label :links, "Ссылки на источники" %><%= form.text_area :links, value: @draft.data["links"], maxlength: 5000 %>
+<% if @draft.files.any? %>
+  <ul class="design-materials"><% @draft.files.each_with_index do |file, index| %><li><%= link_to File.basename(file.path), attachment_petition_draft_path(@draft, index: index) %></li><% end %></ul>
+<% end %>
+<dialog class="design-material-dialog" data-materials-target="dialog">
+  <button type="button" class="design-dialog-close" aria-label="Закрыть" data-action="materials#close">×</button>
+  <h2>Добавьте материалы</h2>
+  <p>JPG, PNG, WebP или PDF. До 12 файлов, каждый не больше 10 МБ.</p>
+  <%= form.file_field :new_files, multiple: true, accept: "image/jpeg,image/png,image/webp,application/pdf" %>
+  <%= form.label :material_description, "Название и описание материалов" %><%= form.text_area :material_description, value: @draft.data["material_description"] %>
+  <%= form.label :material_source, "Источник" %><%= form.text_field :material_source, value: @draft.data["material_source"] %>
+  <button type="submit" name="intent" value="upload" class="A_Button design-primary">Загрузить материалы</button>
+</dialog>

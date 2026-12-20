@@ -28,7 +28,7 @@ class ArticleEditorTest < ActionDispatch::IntegrationTest
     assert File.file?(place.photo_images.first.path)
     assert File.file?(state.images.first.path)
 
-    get root_path
+    get memory_map_path
     assert_response :success
     assert_select "template[data-place-id='#{place.id}'][data-category=public_spaces]", 1
     assert_select "template[data-place-id='#{place.id}'] .article-photo-grid img", 4

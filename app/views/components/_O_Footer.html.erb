@@ -1,0 +1,13 @@
+<% map_footer = local_assigns[:map_footer] %>
+<footer class="O_Footer home-footer <%= "atlas-footer" if map_footer %>">
+  <div><p>Цифровой архив архитектурной истории Москвы</p><p>© Москведение, <%= Date.current.year %></p></div>
+  <% if map_footer %>
+    <%= link_to "Источники", "#memory-sources", class: "A_Link", data: { action: "memory-map#showSources" } %>
+    <span>Политика конфиденциальности</span>
+  <% else %>
+    <%= link_to "Источники", places_path, class: "A_Link" %>
+    <button type="button" data-action="homepage#showPrivacy">Политика конфиденциальности</button>
+  <% end %>
+  <%= link_to "Обратная связь", forum_path, class: "A_Link" %>
+  <div><span>Telegram <b>→</b></span><span>VK <b>→</b></span></div>
+</footer>

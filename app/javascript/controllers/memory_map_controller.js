@@ -3,46 +3,70 @@ import { Controller } from "@hotwired/stimulus"
 let apiPromise
 function loadMaps(key) {
   if (window.ymaps3) return window.ymaps3.ready.then(() => window.ymaps3)
-  if (!apiPromise) {
-    apiPromise = new Promise((resolve, reject) => {
-      const script = document.createElement("script")
-      const timer = setTimeout(() => fail(), 20000)
-      const fail = () => { clearTimeout(timer); script.remove(); apiPromise = null; reject(new Error("Maps API unavailable")) }
-      script.src = `https://api-maps.yandex.ru/v3/?apikey=${encodeURIComponent(key)}&lang=ru_RU`
-      script.onload = () => {
-        if (!window.ymaps3) return fail()
-        window.ymaps3.ready.then(() => { clearTimeout(timer); resolve(window.ymaps3) }, fail)
-      }
-      script.onerror = fail
-      document.head.append(script)
-    })
-  }
+  if (apiPromise) return apiPromise
+
+  apiPromise = new Promise((resolve, reject) => {
+    const script = document.createElement("script")
+    const timer = setTimeout(fail, 20000)
+
+    function fail() {
+      clearTimeout(timer)
+      script.remove()
+      apiPromise = null
+      reject(new Error("Maps API unavailable"))
+    }
+
+    script.src = `https://api-maps.yandex.ru/v3/?apikey=${encodeURIComponent(key)}&lang=ru_RU`
+    script.onload = () => {
+      if (!window.ymaps3) return fail()
+      window.ymaps3.ready.then(() => {
+        clearTimeout(timer)
+        resolve(window.ymaps3)
+      }, fail)
+    }
+    script.onerror = fail
+    document.head.append(script)
+  })
   return apiPromise
 }
 
 function loadLegacyMaps(key) {
   return new Promise((resolve, reject) => {
     if (window.ymaps) return window.ymaps.ready(() => resolve(window.ymaps), reject)
+
     const script = document.createElement("script")
-    const timer = setTimeout(() => { script.remove(); reject(new Error("Maps API unavailable")) }, 20000)
+    const timer = setTimeout(fail, 20000)
+
+    function fail() {
+      clearTimeout(timer)
+      script.remove()
+      reject(new Error("Maps API unavailable"))
+    }
+
     script.src = `https://api-maps.yandex.ru/2.1/?apikey=${encodeURIComponent(key)}&lang=ru_RU`
-    script.onload = () => { clearTimeout(timer); window.ymaps ? window.ymaps.ready(() => resolve(window.ymaps), reject) : reject(new Error("Maps API unavailable")) }
-    script.onerror = () => { clearTimeout(timer); script.remove(); reject(new Error("Maps API unavailable")) }
+    script.onload = () => {
+      clearTimeout(timer)
+      if (!window.ymaps) return fail()
+      window.ymaps.ready(() => resolve(window.ymaps), fail)
+    }
+    script.onerror = fail
     document.head.append(script)
   })
 }
 
 export default class extends Controller {
-  static targets = ["map", "status", "article", "body", "scroll", "close", "place", "year", "yearLabel", "allYears", "years", "sources", "placePeriods"]
+  static targets = ["map", "status", "article", "body", "scroll", "close", "place", "year", "yearLabel", "allYears", "years", "sources", "placePeriods", "card", "search", "area", "district", "preservation", "empty", "results", "workspace", "list", "yearTemplate"]
   static values = { key: String }
 
   connect() {
     this.disposed = false
+    this.descending = false
     this.markers = new Map()
     this.historyMode = false
     this.step = 10
     this.renderYears()
     this.filter()
+    if (this.element.dataset.initialItem) this.show(this.element.dataset.initialItem)
     if (window.matchMedia("(max-width: 767px)").matches) {
       this.element.querySelectorAll(".panel-toggle").forEach(button => {
         const panel = this.element.querySelector(`#${button.getAttribute("aria-controls")}`)
@@ -52,13 +76,16 @@ export default class extends Controller {
       })
     }
     this.start()
-    this.onViewportChange = () => { this.closeMenu(); this.renderYears() }
+    this.onViewportChange = () => {
+      this.closeMenu()
+      this.renderYears()
+    }
     window.addEventListener("resize", this.onViewportChange)
   }
 
   async start() {
     if (!this.keyValue.trim()) {
-      this.statusTarget.textContent = "Карта будет доступна после настройки API-ключа. Материалы доступны в архиве."
+      this.statusTarget.textContent = "Карта временно недоступна. Выберите место из списка справа."
       return
     }
     try {
@@ -78,13 +105,13 @@ export default class extends Controller {
       this.map.addChild(new YMapDefaultFeaturesLayer({}))
       this.visibleMarkers = new Set()
       this.placeTargets.forEach(template => {
-        const { latitude, longitude, placeId, name, icon } = template.dataset
-        if (!latitude.trim() || !longitude.trim()) return
-        const lat = Number(latitude), lon = Number(longitude)
-        if (![lat, lon].every(Number.isFinite) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return
+        const { placeId, name, icon, markerLabel, parentId } = template.dataset
+        const coordinates = this.coordinates(template)
+        if (!coordinates) return
+        const [lat, lon] = coordinates
         const button = document.createElement("button")
         button.type = "button"
-        button.className = "memory-map-marker"
+        button.className = "M_MarkDescription memory-map-marker"
         button.setAttribute("aria-label", `Открыть статью: ${name || "Место"}`)
         if (icon) {
           const image = document.createElement("img")
@@ -93,9 +120,13 @@ export default class extends Controller {
           image.width = image.height = 44
           button.append(image)
         } else {
-          button.classList.add("memory-map-marker-fallback")
+          button.classList.add(markerLabel ? "memory-map-route-number" : "memory-map-marker-fallback")
+          if (markerLabel) button.textContent = markerLabel
         }
-        button.addEventListener("click", event => { event.stopPropagation(); this.show(placeId, button) })
+        button.addEventListener("click", event => {
+          event.stopPropagation()
+          this.show(parentId || placeId, button)
+        })
         this.markers.set(placeId, new YMapMarker({ coordinates: [lon, lat] }, button))
       })
       this.zoomControls = document.createElement("div")
@@ -120,8 +151,13 @@ export default class extends Controller {
       if (this.disposed) return
       this.map?.destroy()
       this.map = null
-      try { await this.startLegacy() } catch (_) {
-        if (!this.disposed) { this.statusTarget.hidden = false; this.statusTarget.textContent = "Не удалось загрузить Яндекс Карты. Проверьте соединение и настройки ключа. Материалы доступны в архиве." }
+      try {
+        await this.startLegacy()
+      } catch (_) {
+        if (!this.disposed) {
+          this.statusTarget.hidden = false
+          this.statusTarget.textContent = "Не удалось загрузить карту. Места можно открыть из списка справа."
+        }
       }
     }
   }
@@ -137,17 +173,58 @@ export default class extends Controller {
     this.mapResizeObserver.observe(this.mapTarget)
     this.markers.clear()
     this.placeTargets.forEach(template => {
-      const { latitude, longitude, placeId, icon } = template.dataset
-      if (!latitude.trim() || !longitude.trim()) return
-      const coords = [Number(latitude), Number(longitude)]
-      if (!coords.every(Number.isFinite) || Math.abs(coords[0]) > 90 || Math.abs(coords[1]) > 180) return
-      const options = icon ? { iconLayout: "default#image", iconImageHref: icon, iconImageSize: [44, 44], iconImageOffset: [-22, -22], openBalloonOnClick: false } : { preset: "islands#redDotIcon", openBalloonOnClick: false }
-      const marker = new ymaps.Placemark(coords, {}, options)
-      marker.events.add("click", () => this.show(placeId))
+      const { placeId, icon, markerLabel, parentId } = template.dataset
+      const coords = this.coordinates(template)
+      if (!coords) return
+      const options = { openBalloonOnClick: false }
+      if (icon) {
+        options.iconLayout = "default#image"
+        options.iconImageHref = icon
+        options.iconImageSize = [44, 44]
+        options.iconImageOffset = [-22, -22]
+      } else {
+        options.preset = markerLabel ? "islands#blueCircleIcon" : "islands#redDotIcon"
+      }
+      const marker = new ymaps.Placemark(coords, { iconContent: markerLabel || "" }, options)
+      marker.events.add("click", () => this.show(parentId || placeId))
       this.markers.set(placeId, marker)
     })
     this.statusTarget.hidden = true
     this.filter()
+  }
+
+  coordinates(template) {
+    const { latitude, longitude } = template.dataset
+    if (!latitude?.trim() || !longitude?.trim()) return null
+
+    const lat = Number(latitude)
+    const lon = Number(longitude)
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null
+    if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return null
+
+    return [lat, lon]
+  }
+
+  updateMarker(id, visible) {
+    const marker = this.markers.get(id)
+    if (!marker || !this.map) return
+
+    if (this.legacyMap) {
+      const added = this.map.geoObjects.indexOf(marker) !== -1
+      if (visible && !added) this.map.geoObjects.add(marker)
+      if (!visible && added) this.map.geoObjects.remove(marker)
+      return
+    }
+
+    const added = this.visibleMarkers.has(id)
+    if (visible && !added) {
+      this.map.addChild(marker)
+      this.visibleMarkers.add(id)
+    }
+    if (!visible && added) {
+      this.map.removeChild(marker)
+      this.visibleMarkers.delete(id)
+    }
   }
 
   positionZoomControls() {
@@ -170,21 +247,30 @@ export default class extends Controller {
   renderYears() {
     const current = new Date().getFullYear()
     const selected = Number(this.yearTarget.value)
-    const start = this.step === 1 ? Math.min(selected - 4, current - 9) : this.step === 50 ? 1900 : window.matchMedia("(max-width: 767px)").matches ? 2000 : 1940
+    let start = this.workspaceTarget.classList.contains("list-expanded") ? 1940 : 1990
+    if (this.step === 1) start = Math.min(selected - 4, current - 9)
+    if (this.step === 50) start = 1900
     const end = this.step === 1 ? Math.min(start + 9, current) : current
     let years = []
-    for (let year = start; year <= end; year += this.step) years.push(year)
+    for (let year = start; year <= end; year += this.step) {
+      years.push(year)
+    }
     if (this.step !== 1 && years.at(-1) !== current) years.push(current)
     const template = this.placeTargets.find(item => item.dataset.placeId === this.selected)
     const states = template ? [...template.content.querySelectorAll(".historical-state")] : []
     if (this.historyMode && states.length) {
-      const dates = states.flatMap(item => [item.dataset.from, item.dataset.to]).filter(value => value !== "").map(Number).filter(Number.isFinite)
+      const dates = []
+      states.forEach(state => {
+        for (const value of [state.dataset.from, state.dataset.to]) {
+          if (value && Number.isFinite(Number(value))) dates.push(Number(value))
+        }
+      })
       years = [...new Set(dates)].sort((a, b) => a - b)
     }
     if (!years.length) years = [selected]
     this.element.querySelector(".period-track").hidden = Boolean(this.selected)
     this.element.querySelector(".style-track").hidden = Boolean(this.selected)
-    this.placePeriodsTarget.hidden = !this.selected
+    this.placePeriodsTarget.hidden = !this.selected || !states.length
     this.placePeriodsTarget.replaceChildren(...states.map(state => {
       const button = document.createElement("button")
       button.type = "button"
@@ -194,27 +280,18 @@ export default class extends Controller {
       button.dataset.action = "memory-map#selectYear"
       return button
     }))
-    if (this.selected && !states.length) this.placePeriodsTarget.textContent = "Исторические периоды этого места пока не добавлены."
     const timeline = this.element.querySelector(".timeline")
-    const mobile = window.matchMedia("(max-width: 767px)").matches
-    const axisColumns = Math.max(mobile ? 5 : 10, years.length)
+    const axisColumns = years.length
     timeline.style.setProperty("--axis-columns", axisColumns)
     this.yearsTarget.replaceChildren(...years.map((year, index) => {
-      const button = document.createElement("button")
-      button.type = "button"
-      const label = document.createElement("span")
-      label.textContent = year
-      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg")
-      svg.setAttribute("viewBox", "0 0 100 38")
-      svg.setAttribute("preserveAspectRatio", "none")
-      svg.setAttribute("aria-hidden", "true")
-      svg.setAttribute("focusable", "false")
-      const shape = document.createElementNS(svg.namespaceURI, "path")
-      shape.setAttribute("d", "M2 19L17 5Q20 2 26 2H74Q80 2 83 5L98 19L83 33Q80 36 74 36H26Q20 36 17 33Z")
-      svg.append(shape)
-      button.append(svg, label)
-      button.style.gridColumn = Math.round(index * (axisColumns - 1) / Math.max(1, years.length - 1)) + 1
+      const button = this.yearTemplateTarget.content.firstElementChild.cloneNode(true)
+      button.querySelector("span").textContent = year
+      button.style.gridColumn = index + 1
       button.dataset.year = year
+      button.classList.toggle("is-current-year", year === current)
+      if (year === current) {
+        button.querySelector("path").setAttribute("d", "M2 19L17 5Q20 2 26 2H84Q98 2 98 16V22Q98 36 84 36H26Q20 36 17 33Z")
+      }
       button.dataset.action = "memory-map#selectYear"
       return button
     }))
@@ -231,10 +308,8 @@ export default class extends Controller {
       trackEnds.set(item.parentElement, right)
     })
     this.updateYearButtons()
-    if (window.matchMedia("(max-width: 767px)").matches) {
-      const selectedButton = this.yearsTarget.querySelector('[aria-pressed="true"]')
-      timeline.scrollLeft = selectedButton ? selectedButton.offsetLeft - timeline.clientWidth / 2 : timeline.scrollWidth
-    }
+    const selectedButton = this.yearsTarget.querySelector('[aria-pressed="true"]')
+    timeline.scrollLeft = selectedButton ? selectedButton.offsetLeft - timeline.clientWidth / 2 : timeline.scrollWidth
   }
 
   updateYearButtons() {
@@ -276,46 +351,136 @@ export default class extends Controller {
     const panel = this.element.querySelector(`#${button.getAttribute("aria-controls")}`)
     panel.hidden = !panel.hidden
     button.setAttribute("aria-expanded", String(!panel.hidden))
-    button.querySelector("span").textContent = panel.hidden ? "+" : "−"
+    button.querySelector("span").textContent = panel.hidden ? "+" : "×"
   }
 
-  showSources(event) { event.preventDefault(); this.sourcesTarget.showModal() }
-  closeSources() { this.sourcesTarget.close() }
+  showSources(event) {
+    event.preventDefault()
+    this.sourcesTarget.showModal()
+  }
+
+  closeSources() {
+    this.sourcesTarget.close()
+  }
 
   changeYear() {
     this.allYearsTarget.checked = false
     this.filter()
   }
 
+  async share(event) {
+    const url = event.currentTarget.dataset.url
+    const status = event.currentTarget.parentElement.querySelector(".design-share-status")
+    try {
+      await navigator.clipboard.writeText(url)
+      status.textContent = "Ссылка скопирована"
+    } catch (_) {
+      status.textContent = url
+    }
+  }
+
+  search(event) {
+    event.preventDefault()
+    this.filter()
+  }
+
+  matchesControls(template) {
+    const query = this.searchTarget.value.trim().toLocaleLowerCase("ru")
+    const text = `${template.dataset.name} ${template.dataset.address}`.toLocaleLowerCase("ru")
+    if (query && !text.includes(query)) return false
+    if (this.areaTarget.value && template.dataset.area !== this.areaTarget.value) return false
+    if (this.districtTarget.value && template.dataset.district !== this.districtTarget.value) return false
+    if (this.preservationTarget.checked !== (template.dataset.lost === "true")) return false
+    if (this.element.dataset.mode === "threatened" && template.dataset.threatened !== "true") return false
+    return true
+  }
+
+  selectFilter(event) {
+    const button = event.currentTarget
+    const menu = button.closest("details")
+    menu.querySelector("input").value = button.value
+    menu.open = false
+    if (menu.dataset.filter === "area") this.districtTarget.value = ""
+    this.filter()
+  }
+
+  toggleFilter(event) {
+    const current = event.currentTarget
+    if (!current.open) return
+    this.element.querySelectorAll(".atlas-filter").forEach(menu => {
+      if (menu !== current) menu.open = false
+    })
+  }
+
+  closeFilters(event) {
+    this.element.querySelectorAll(".atlas-filter").forEach(menu => {
+      if (event.type === "keydown" || !menu.contains(event.target)) menu.open = false
+    })
+  }
+
+  updateFilters() {
+    this.element.querySelectorAll(".atlas-filter").forEach(menu => {
+      const value = menu.querySelector("input").value
+      menu.querySelector(".atlas-filter-label").textContent = value || menu.dataset.label
+      menu.classList.toggle("is-selected", Boolean(value))
+      menu.querySelectorAll("button").forEach(button => {
+        button.setAttribute("aria-pressed", String(button.value === value))
+        button.hidden = menu.dataset.filter === "district" && Boolean(this.areaTarget.value) && Boolean(button.value) && button.dataset.area !== this.areaTarget.value
+      })
+    })
+  }
+
+  resetFilters() {
+    this.searchTarget.value = ""
+    this.areaTarget.value = ""
+    this.districtTarget.value = ""
+    this.preservationTarget.checked = false
+    this.allYearsTarget.checked = true
+    this.element.querySelectorAll(".category-filter input").forEach(input => {
+      input.checked = true
+    })
+    this.filter()
+  }
+
+  sortPlaces(event) {
+    this.descending = !this.descending
+    const cards = this.cardTargets.sort((first, second) => first.dataset.name.localeCompare(second.dataset.name, "ru"))
+    if (this.descending) cards.reverse()
+    cards.forEach(card => this.listTarget.append(card))
+    event.currentTarget.setAttribute("aria-label", this.descending ? "Сортировать от А до Я" : "Сортировать от Я до А")
+  }
+
+  toggleResults(event) {
+    const expanded = this.workspaceTarget.classList.toggle("list-expanded")
+    event.currentTarget.setAttribute("aria-pressed", String(expanded))
+    event.currentTarget.setAttribute("aria-label", expanded ? "Вернуть две панели" : "Развернуть карту")
+    this.renderYears()
+    if (this.legacyMap) this.map?.container.fitToViewport()
+  }
+
   filter() {
+    this.updateFilters()
     this.yearLabelTarget.textContent = this.allYearsTarget.checked ? "Выберите год на временной шкале" : `Год: ${this.yearTarget.value}`
     this.updateYearButtons()
+    const checkboxes = [...this.element.querySelectorAll(".category-filter input")]
+    const cards = this.cardTargets
     this.placeTargets.forEach(template => {
       const id = template.dataset.placeId
-      const checkboxes = [...this.element.querySelectorAll(".category-filter input")]
-      const categoryVisible = template.dataset.category === "uncategorized" || !checkboxes.length || checkboxes.some(input => input.checked && input.value === template.dataset.category)
-      const visible = categoryVisible && (this.allYearsTarget.checked || this.matches(template.dataset))
-      this.element.querySelectorAll(".place-link").forEach(button => {
-        if (button.dataset.placeId === id) button.hidden = !visible
+      const categoryVisible = ["uncategorized", "lost"].includes(template.dataset.category) || !checkboxes.length || checkboxes.some(input => input.checked && input.value === template.dataset.category)
+      const visible = categoryVisible && (this.allYearsTarget.checked || this.matches(template.dataset)) && this.matchesControls(template)
+      cards.forEach(card => {
+        if (card.dataset.placeId === id) card.hidden = !visible
       })
-      const marker = this.markers?.get(id)
-      if (marker && this.map) {
-        if (this.legacyMap) {
-          const added = this.map.geoObjects.indexOf(marker) !== -1
-          if (visible && !added) this.map.geoObjects.add(marker)
-          if (!visible && added) this.map.geoObjects.remove(marker)
-        } else {
-        const added = this.visibleMarkers.has(id)
-        if (visible && !added) { this.map.addChild(marker); this.visibleMarkers.add(id) }
-        if (!visible && added) { this.map.removeChild(marker); this.visibleMarkers.delete(id) }
-        }
-      }
+      this.updateMarker(id, visible)
       if (this.selected === id && !visible) this.close()
     })
+    this.emptyTarget.hidden = this.cardTargets.some(card => !card.hidden)
     this.highlightStates()
   }
 
-  open(event) { this.show(event.currentTarget.dataset.placeId, event.currentTarget) }
+  open(event) {
+    this.show(event.currentTarget.dataset.placeId, event.currentTarget)
+  }
 
   show(id, trigger = null) {
     const template = this.placeTargets.find(item => item.dataset.placeId === id)
@@ -329,11 +494,21 @@ export default class extends Controller {
     this.trigger = trigger
     this.bodyTarget.replaceChildren(template.content.cloneNode(true))
     this.articleTarget.hidden = false
+    this.resultsTarget.hidden = true
     this.element.classList.add("article-open")
     this.scrollTarget.scrollTop = 0
-    this.element.querySelectorAll(".place-link").forEach(button => button.setAttribute("aria-expanded", String(button.dataset.placeId === id)))
+    this.cardTargets.forEach(button => button.setAttribute("aria-expanded", String(button.dataset.placeId === id)))
     this.highlightStates()
     this.closeTarget.focus({ preventScroll: true })
+    const latitude = Number(template.dataset.latitude)
+    const longitude = Number(template.dataset.longitude)
+    if (this.map && template.dataset.latitude && template.dataset.longitude) {
+      if (this.legacyMap) {
+        this.map.setCenter([latitude, longitude], 14, { duration: 250 })
+      } else {
+        this.map.update({ location: { center: [longitude, latitude], zoom: 14, duration: 250 } })
+      }
+    }
   }
 
   highlightStates() {
@@ -348,6 +523,7 @@ export default class extends Controller {
     this.closeMenu()
     if (this.articleTarget.hidden) return
     this.articleTarget.hidden = true
+    this.resultsTarget.hidden = false
     this.element.classList.remove("article-open")
     this.selected = null
     this.historyMode = false
@@ -358,8 +534,8 @@ export default class extends Controller {
       this.previousTimeline = null
     }
     this.renderYears()
-    this.element.querySelectorAll(".place-link").forEach(button => button.setAttribute("aria-expanded", "false"))
-    const fallback = [...this.element.querySelectorAll(".place-link")].find(button => !button.hidden)
+    this.cardTargets.forEach(button => button.setAttribute("aria-expanded", "false"))
+    const fallback = this.cardTargets.find(card => !card.hidden)
     const target = this.trigger && !this.trigger.hidden ? this.trigger : fallback
     target?.focus({ preventScroll: true })
     this.filter()
@@ -379,5 +555,7 @@ export default class extends Controller {
     this.markers?.clear()
   }
 
-  disconnect() { this.teardown() }
+  disconnect() {
+    this.teardown()
+  }
 }

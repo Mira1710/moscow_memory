@@ -1,0 +1,3 @@
+<%= link_to (current_user ? profile_path : user_login_path), class: "A_Profile header-profile", aria: { label: (current_user ? "Мой профиль" : "Войти в профиль") } do %>
+  <%= render "components/Q_Account", guest: !current_user %>
+<% end %>

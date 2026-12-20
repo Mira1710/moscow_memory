@@ -1,0 +1,49 @@
+<div class="design-profile-overview">
+  <div class="design-profile-main">
+    <section class="O_SectionPreview design-profile-section">
+      <div class="design-section-heading"><h2>Избранное</h2><%= link_to "Создать", new_petition_draft_path, class: "A_Link" %><%= link_to "К разделу →", profile_path(tab: "favorites") %></div>
+      <div class="design-grid">
+        <% @favorites.first(4).each do |place| %>
+          <%= render "components/M_Card", destination: place_path(place), title: place.name, image: design_card_image(place), description: design_card_description(place) %>
+        <% end %>
+      </div>
+      <% if @favorites.empty? %>
+        <p class="design-empty">Сохраняйте интересные места, чтобы вернуться к ним позже.</p><%= link_to "Найти место →", memory_map_path, class: "A_Button home-button" %>
+      <% end %>
+    </section>
+    <section class="O_SectionPreview design-profile-section">
+      <div class="design-section-heading"><h2>Петиции</h2><%= link_to "К разделу →", profile_path(tab: "petitions") %></div>
+      <div class="design-grid">
+        <% @signed_petitions.first(4).each do |petition| %>
+          <%= render "components/M_Card", destination: memory_map_path(mode: "threatened", item: "petition-#{petition.id}"), title: petition.title, description: design_card_description(petition), image: design_card_image(petition) %>
+        <% end %>
+      </div>
+      <% if @signed_petitions.empty? %>
+        <p class="design-empty">Здесь появятся инициативы, которые вы поддержали.</p>
+      <% end %>
+    </section>
+    <section class="O_SectionPreview design-profile-section">
+      <div class="design-section-heading"><h2>Маршруты</h2><%= link_to "К разделу →", profile_path(tab: "routes") %></div>
+      <%= link_to memory_map_path(mode: "routes"), class: "M_Route design-route-feature" do %>
+        <span class="design-card-title"><%= MiniAppRoute::TITLE %></span><span>Четыре остановки. Пройдите через разные эпохи Москвы.</span>
+      <% end %>
+    </section>
+
+  </div>
+  <aside class="design-profile-points">
+    <h2>Баллы</h2><p>Баланс: 0 баллов</p><h3>История начислений</h3><p class="design-empty">Начислений пока нет.</p>
+    <section class="design-profile-archive-preview">
+    <section class="O_SectionPreview design-profile-section">
+      <div class="design-section-heading"><h2>Архив</h2><%= link_to "Загрузить →", new_profile_submission_path(kind: "photo") %></div>
+      <div class="design-grid">
+        <% @submissions.reject { |item| %w[route petition].include?(item.kind) }.first(2).each do |item| %>
+          <%= render "components/M_Card", destination: profile_path(tab: "overview"), title: item.title, description: item.description, image: design_card_image(item), tag: ProfileSubmission::STATUSES[item.status] %>
+        <% end %>
+      </div>
+      <% if @submissions.none? { |item| %w[photo map sound].include?(item.kind) } %>
+        <p class="design-empty">Поделитесь фотографией или документом из вашего архива.</p>
+      <% end %>
+    </section>
+    </section>
+  </aside>
+</div>

@@ -1,0 +1,13 @@
+<section class="design-error-page">
+  <div class="design-error-number" aria-label="Ошибка 404">4<%= image_tag "poisk.png", alt: "" %>4</div>
+  <h1 class="home-visually-hidden">Страница не найдена</h1>
+  <p>Страница не найдена</p>
+  <%= link_to "На главную →", root_path, class: "A_Button home-button" %>
+  <h2>Продолжить знакомство с Москвой</h2>
+</section>
+<div class="design-grid">
+  <% @places.each do |place| %>
+    <%= render "components/M_Card", destination: place_path(place), title: place.name,
+        description: design_card_description(place), image: design_card_image(place) %>
+  <% end %>
+</div>

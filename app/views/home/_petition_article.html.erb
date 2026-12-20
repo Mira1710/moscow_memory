@@ -1,0 +1,40 @@
+<article class="design-petition">
+
+  <h2><%= petition.title %></h2>
+  <p><%= petition.address %></p>
+  <% if petition.place&.image.present? %>
+    <%= image_tag petition.place.image.url, alt: petition.place_name, class: "design-petition-image" %>
+  <% end %>
+  <%= simple_format(petition.description) %>
+  <% if petition.place %>
+    <h3>История места</h3>
+    <%= link_to "Открыть статью →", place_path(petition.place), class: "A_Button home-button" %>
+    <%= render "map_article", place: petition.place %>
+  <% end %>
+  <section class="source-petition-signing" data-controller="petition">
+    <h2>Сбор подписей</h2>
+  <div class="design-petition-support">
+    <p><b data-petition-target="count"><%= number_with_delimiter(petition.signatures.size + petition.demo_supporters_count, delimiter: " ") %></b> человек подписали петицию</p>
+    <%= button_to "Поддержать сохранение", support_petition_path(petition), class: "A_Button design-primary", form: { data: { turbo: false, action: "submit->petition#submit" } } %>
+    <button class="A_Button home-button" type="button" data-action="memory-map#share" data-url="<%= memory_map_url(mode: "threatened", item: "petition-#{petition.id}", view: "full") %>">Поделиться</button>
+    <p class="design-share-status" role="status"></p>
+  </div>
+    <h3>Адресат петиции</h3>
+    <p>Правительство города Москвы</p>
+    <h3>Подписать</h3>
+    <% if current_user %>
+      <%= form_with url: support_petition_path(petition), class: "source-sign-form", data: { turbo: false, action: "submit->petition#submit" } do |form| %>
+        <%= hidden_field_tag :view, "full" %>
+        <div><%= label_tag :signer_name, "Имя" %><%= text_field_tag :signer_name, current_user.name, readonly: true %></div>
+        <div><%= label_tag :signer_username, "Ник" %><%= text_field_tag :signer_username, current_user.username, readonly: true %></div>
+        <div><%= label_tag :signer_email, "Почта" %><%= email_field_tag :signer_email, current_user.email, readonly: true %></div>
+        <%= form.submit "Подписать", class: "A_Button home-button" %>
+      <% end %>
+    <% else %>
+      <%= link_to "Войти и подписать петицию →", user_login_path, class: "A_Button home-button" %>
+    <% end %>
+    <p class="petition-status" role="status" data-petition-target="status"></p>
+    <%= render "shared/petition_done" %>
+  </section>
+  <%= render "components/M_Comment", subject: "petition-#{petition.id}" %>
+</article>

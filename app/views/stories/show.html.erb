@@ -1,0 +1,26 @@
+<% if @arbat %>
+  <%= render "arbat" %>
+<% else %>
+<%= image_tag @story["hero"], alt: @story["title"], class: "design-story-hero" %>
+<header class="O_ArticleHeader design-story-heading"><h1><%= @story["title"] %></h1></header>
+<article class="design-story">
+  <div class="design-story-photos <%= "design-story-photos--wide" if @story["slug"] == "tram" %>" style="--story-photo-offset: <%= @story["photo_offset"] %>px">
+    <% @story["photos"].each do |photo| %>
+      <figure class="M_Photo">
+        <%= image_tag photo["asset"], alt: @story["title"], loading: "lazy" %>
+      </figure>
+    <% end %>
+  </div>
+  <div class="design-story-copy">
+    <% @story["blocks"].each do |block| %>
+      <% if block["heading"] %>
+        <h2 class="A_Header"><%= block["text"] %></h2>
+      <% elsif block["label"] %>
+        <p class="design-story-label"><%= block["text"] %></p>
+      <% else %>
+        <%= simple_format(block["text"]) %>
+      <% end %>
+    <% end %>
+  </div>
+</article>
+<% end %>

@@ -1,103 +1,48 @@
 <% content_for :title, "О нас — Москведение" %>
-<header class="routes-mobile-header about-mobile-header">
-<%= link_to root_path, class: "routes-mobile-logo", aria: { label: "Москведение — главная" } do %><%= image_tag "mobile-logo.svg", alt: "Москведение" %><% end %>
-<span>О нас</span><button type="button" aria-label="Открыть меню" aria-controls="about-navigation" aria-expanded="false" data-routes-menu-target="button" data-action="routes-menu#toggle"><i aria-hidden="true">☰</i></button>
-</header>
-<section class="about-scene about-intro" data-about-story-target="intro" aria-labelledby="about-title">
-  <div class="about-intro-stage">
-    <div class="about-intro-heading"><h1 id="about-title">Вдоль и поперёк</h1></div>
-    <p class="about-intro-copy">Вы знаете свой район.<br><em>А что было здесь сто лет назад?</em></p>
-    <div class="about-question" aria-hidden="true">?</div>
-    <div class="about-time-bridge" aria-label="От прошлого к настоящему">
-      <span class="about-bridge-end">тогда</span>
-      <div class="about-bridge-years"><% (1950..2020).step(10).each do |year| %><%= render "shared/timeline_year", year: year %><% end %></div>
-      <span class="about-bridge-end">сейчас</span>
-    </div>
-    <div class="about-bridge-periods"><span>ВОВ и восстановление</span><span>Расширение периферии</span><span>Жилые дома</span><span>Коммерциализация</span><span>Современный урбанизм</span></div>
-    <div class="about-mobile-timeline" aria-label="От прошлого к настоящему">
-      <div class="about-mobile-year-row"><span class="about-mobile-end">тогда</span><% [1950, 1960, 1970].each do |year| %><%= render "shared/timeline_year", year: year %><% end %></div>
-      <div class="about-mobile-period-row"><span>ВОВ и восстановление</span><span>Расширение периферии</span><span>Жилые дома</span></div>
-      <div class="about-mobile-year-row"><% [1990, 2000, 2010].each do |year| %><%= render "shared/timeline_year", year: year %><% end %><span class="about-mobile-end">сейчас</span></div>
-      <div class="about-mobile-period-row"><span>Коммерциализация</span><span>Современный урбанизм</span></div>
-    </div>
-    <a class="about-next" href="#scattered-history">Листайте, чтобы узнать ↓</a>
-  </div>
-</section>
-
-<section id="scattered-history" class="about-scene about-history" data-about-story-target="history" aria-labelledby="history-title">
-  <div class="about-history-stage">
-    <h2 id="history-title" class="about-display">История разбросана</h2>
-    <p class="about-narrow-copy">Существующие источники и сервисы сосредоточены на отдельных видах информации, не синхронизированной между категориями и временем.</p>
-    <p class="about-mobile-evidence-copy">Фотографии теряются, бумага ветшает и выцветает.<br>Карты и планы сложно найти без доступа к архивам.<br>Истории разбросаны по разным источникам и библиотекам.<br>Важные артефакты разрушаются временем.<br>Звуки остаются в памяти старожилов.</p>
-    <div class="about-evidence-grid">
-      <% [
-        ["archive-photo.jpg", "Архивная фотография", "Фотографии теряются, бумага ветшает и выцветает"],
-        ["archive-map.jpg", "Старая карта Москвы", "Карты и планы сложно найти без доступа к архивам"],
-        ["archive-paper.jpg", "Историческое издание", "Истории разбросаны по разным источникам и библиотекам"],
-        ["artifact.jpg", "Исторический артефакт", "Важные артефакты разрушаются временем"],
-        ["bell.jpg", "Колокол", "Звуки остаются в памяти старожилов"]
-      ].each do |filename, alt, caption| %>
-        <%= render "about_image", filename: filename, alt: alt, caption: caption %>
-      <% end %>
-    </div>
-  </div>
-</section>
-
-<div class="about-map-story" data-about-story-target="maps"><div class="about-map-stage">
-<h2 class="about-display about-mobile-map-title">Мы собираем факты воедино</h2>
-<div class="about-map-slides" tabindex="0" role="region" aria-label="Как работает карта — листайте влево" data-about-story-target="slides" data-action="scroll->about-story#slideChanged keydown->about-story#slideKey">
-<section class="about-scene about-how" data-about-story-target="mapFrame" aria-labelledby="how-title">
-  <div class="about-how-grid">
-    <div class="about-how-copy">
-      <h2 id="how-title" class="about-display">Мы собираем факты воедино</h2>
-      <h3 class="about-subtitle">Как работать с картой?</h3>
-      <p>Достаточно найти среди меток интересующее вас место. Не требуется быть историком, знать архитектурные стили и адреса архивов. Мы делаем сервис для любителей города, краеведов и архитекторов, учителей и экскурсоводов.</p>
-    </div>
-    <%= render "about_image", filename: "map-categories.jpg", alt: "Метки и категории на карте Москвы", css_class: "about-map-image" %>
-  </div>
-</section>
-
-<section class="about-scene about-timeline" data-about-story-target="mapFrame" aria-labelledby="timeline-title">
-  <div class="about-how-grid">
-    <div class="about-how-copy about-timeline-copy">
-      <h2 id="timeline-title" class="about-subtitle">Таймлайн и статьи</h2>
-      <p>На интерактивной карте расположены знакомые вам места, таймлайн показывает изменения города во времени. В статьях описана их история в исторические и архитектурные эпохи, а архив содержит связанные фото, предметы и звуки.</p>
-      <%= link_to "Перейти к карте ↗", root_path, class: "about-map-link" %>
-    </div>
-    <div>
-      <%= render "about_image", filename: "map-history.jpg", alt: "Места Москвы и их исторические состояния", css_class: "about-map-image" %>
-      <div class="about-mini-timeline" aria-label="Пример временной шкалы"><% (2022..2026).each do |year| %><%= render "shared/timeline_year", year: year %><% end %></div>
-    </div>
-  </div>
-</section>
-
+<% content_for :body_class, "design-about-page" %>
+<h1 class="home-visually-hidden">О нас</h1>
+<div class="design-city-strip" aria-label="Места Москвы">
+  <% [["about-ostankino.png", "Останкинская башня"], ["about-moscow-city.png", "Москва-Сити"], ["about-kremlin.png", "Московский Кремль"], ["about-petrovsky-palace.png", "Петровский путевой дворец"], ["about-aqueduct.png", "Ростокинский акведук"]].each do |image, label| %>
+    <%= image_tag image, alt: label %>
+  <% end %>
 </div>
-<div class="about-slide-controls"><button type="button" data-action="about-story#previousSlide" aria-label="Предыдущий слайд">←</button><span data-about-story-target="slideLabel" aria-live="polite">1 / 2</span><button type="button" data-action="about-story#nextSlide" aria-label="Следующий слайд">→</button></div>
-<section class="about-scene about-more" data-about-story-target="mapFrame" aria-labelledby="more-title">
-  <div class="about-depth about-more-grid">
-    <div class="about-more-copy">
-      <h2 id="more-title" class="about-subtitle">А что ещё?</h2>
-      <p>Мы собираем информацию об исчезнувших строениях и улицах, а в дальнейшем планируем тематические маршруты и совместные исследования.</p>
-      <%= link_to "Читать статьи ↗", articles_path, class: "about-map-link" %>
-    </div>
-    <div class="about-launch-visual">
-      <%= render "about_image", filename: "map-launch.jpg", alt: "Карта Москвы", css_class: "about-launch-map" %>
-      <div class="about-launch-card">
-        <h3>Скоро запуск!</h3>
-        <p>Оставьте почту, и мы уведомим о начале работы сервиса изучения Москвы</p>
-        <%= render "shared/launch_signup", source: "about" %>
-      </div>
+<section class="design-about-intro">
+  <figure class="design-about-comparison">
+    <%= render "components/O_Comparison", before_image: "about-tverskaya-1.png", after_image: "about-tverskaya-2.png", before_label: "Начало XX в.", after_label: "Сейчас", description: "Тверская улица раньше и сейчас", variant: "comparison--tverskaya" %>
+    <figcaption>Тверская улица</figcaption>
+  </figure>
+  <div>
+    <h2>О проекте</h2>
+    <p>Москведение ценит сохранение архитектурного наследия Москвы. Мы собрали воедино исторические материалы, интерактивную карту, статьи и экскурсии, чтобы знакомить с историей мест и привлекать внимание к изменениям облика города.</p>
+    <h3>Архитектура важна</h3>
+    <p>Исторические здания, улицы и массив застройки формируют облик города и влияют на то, как мы воспринимаем окружающее пространство. Сохранение архитектуры означает поддержание связи с опытом прошлого и уважение к людям, которые приложили руку к постройке и дальнейшему сохранению исторических объектов.</p>
+    <p>Однако сейчас Москва постоянно меняется: многие ценные места подвергаются разрушению, утрачивают первоначальный облик или вовсе сносятся, а на их месте появляется новая застройка. Мы считаем, что все должны иметь возможность знать о таких изменениях и влиять на судьбу городской среды.</p>
+  </div>
+</section>
+<section class="design-section design-about-features">
+  <h2 class="design-right-title">Как устроен проект</h2>
+  <div class="design-grid design-grid--three">
+    <% design_cards("о нас").each do |card| %>
+      <%= render "components/M_Card", figma_card: card %>
+    <% end %>
+  </div>
+</section>
+<section class="design-section design-about-values">
+  <h2 class="design-right-title">Наши ценности</h2>
+  <div class="design-values">
+    <% [["Достоверность информации", "Исторические сведения, даты и информация о состоянии объектов сопровождаются источниками"], ["Внимание к деталям", "Рассматриваем историческую застройку, улицы и городские пространства, формирующие общий облик Москвы"], ["Открытость", "Пользователи могут обсуждать контент, дополнять архив, предлагать инициативы и маршруты для создания цельного портрета города"], ["Общественное участие", "Считаем, что жители имеют право высказывать мнение о перестройке города и участвовать в обсуждении судьбы его исторического наследия"]].each do |title, description| %>
+      <div><h3><%= title %></h3><p><%= description %></p></div>
+    <% end %>
+  </div>
+</section>
+<section class="design-section design-information-section">
+  <h2 class="design-right-title">Как мы работаем с информацией</h2>
+  <div class="design-information-row">
+    <%= image_tag "about-information-art.png", alt: "Книга, ноутбук и фирменный узор Москведения", class: "design-information-art", width: 712, height: 376 %>
+    <div class="design-information-copy">
+  <% [["Поиск материалов", "Выбираем исторические документы, архивные фотографии, публикации и сведения об объектах, имеющие надёжные источники"], ["Проверка", "Сверяем даты, адреса, авторство и информацию о текущем состоянии"], ["Публикация", "Добавляем материалы в связанную систему карты, статей и архива"], ["Обновление", "Дополняем информацию при появлении новых документов и изменении состояния объектов"]].each_with_index do |item, index| %>
+    <h3><%= index + 1 %>. <%= item.first %></h3><p><%= item.last %></p>
+  <% end %>
     </div>
   </div>
 </section>
-</div></div>
-<footer class="about-footer about-desktop-footer">
-  <div>Цифровой архив Москвы.<br>© Москведение, <%= Date.current.year %></div>
-  <%= link_to "Материалы проекта", articles_path %>
-  <%= link_to "Вернуться к карте ↗", root_path %>
-</footer>
-
-<footer class="about-footer about-mobile-footer">
-<div>Цифровой архив Москвы.<br>© Москведение, <%= Date.current.year %><p><button type="button" disabled>Telegram ↗</button><br><button type="button" disabled>VK ↗</button></p></div>
-<div><button type="button" disabled>Политика конфиденциальности</button><p><%= link_to "Источники", articles_path %><br><button type="button" disabled>Обратная связь</button></p></div>
-</footer>

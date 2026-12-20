@@ -1,7 +1,7 @@
 class ProfileSubmission < ApplicationRecord
   belongs_to :user
   mount_uploader :image, ArticleImageUploader
-  KINDS = { "route" => "Маршрут", "photo" => "Фото", "map" => "Карта", "sound" => "Звук" }.freeze
+  KINDS = { "route" => "Маршрут", "photo" => "Фото", "map" => "Карта", "sound" => "Звук", "petition" => "Петиция" }.freeze
   STATUSES = { "pending" => "На модерации", "accepted" => "Приняты", "revision" => "Нужно уточнить" }.freeze
   validates :kind, inclusion: { in: KINDS.keys }
   validates :status, inclusion: { in: STATUSES.keys }

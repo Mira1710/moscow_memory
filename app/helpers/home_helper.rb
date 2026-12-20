@@ -15,11 +15,11 @@ module HomeHelper
   end
 
   def map_category_asset(key)
-    optional_map_asset("markers/#{key}.svg") || (optional_map_asset("markers/estate.svg") if key == "estates")
+    suffix = @mode == "threatened" ? "_red" : ""
+    optional_map_asset("map_#{key}#{suffix}.svg")
   end
 
   def map_marker_asset(place)
-    optional_map_asset("markers/places/#{place.id}.svg") ||
-      map_category_asset(map_place_category(place)) || optional_map_asset("markers/default.svg")
+    map_category_asset(map_place_category(place))
   end
 end

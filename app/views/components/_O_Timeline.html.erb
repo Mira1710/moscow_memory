@@ -1,0 +1,18 @@
+<section class="O_Timeline timeline" aria-label="Временная шкала">
+  <%= render "components/A_Year" %>
+  <input type="hidden" value="<%= Date.current.year %>" data-memory-map-target="year">
+  <input type="checkbox" checked hidden data-memory-map-target="allYears">
+  <output class="visually-hidden" aria-live="polite" data-memory-map-target="yearLabel"><%= Date.current.year %></output>
+  <div class="year-track" data-memory-map-target="years" role="group" aria-label="Выбрать год"></div>
+  <div class="period-track" role="group" aria-label="Исторические периоды">
+    <% [["Реконструкция", 1935, 1941], ["ВОВ и восстановление", 1941, 1960], ["Жилые дома", 1960, 1990], ["Коммерциализация", 1990, 2010], ["Современный урбанизм", 2010, Date.current.year]].each do |label, year, finish| %>
+      <button class="A_Period" type="button" data-axis-from="<%= year %>" data-axis-to="<%= finish %>" title="<%= label %>" data-action="memory-map#selectYear" data-year="<%= year %>"><%= label %></button>
+    <% end %>
+  </div>
+  <div class="place-period-track" data-memory-map-target="placePeriods" hidden></div>
+  <div class="style-track" aria-label="Архитектурные направления">
+    <% [["Сталинский ампир", 1930, 1955], ["Советский модернизм", 1955, 1970], ["Брутализм", 1970, 1980], ["Функционализм", 1980, 1990], ["Деконструктивизм", 1990, 2010], ["Неоклассицизм, хай-тек", 2010, Date.current.year]].each do |label, year, finish| %>
+      <span class="A_Style" data-axis-from="<%= year %>" data-axis-to="<%= finish %>" title="<%= label %>"><%= label %></span>
+    <% end %>
+  </div>
+</section>

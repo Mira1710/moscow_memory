@@ -1,0 +1,6 @@
+<nav class="M_MenuProfile design-profile-tabs" aria-label="Разделы профиля">
+  <% { "overview" => "Обзор", "favorites" => "Избранное", "petitions" => "Петиции", "routes" => "Маршруты", "archive" => "Архив", "points" => "Баллы" }.each do |key, label| %>
+    <%= link_to label, profile_path(tab: key), class: ["A_Button", ("is-active" if @profile_tab == key)], aria: { current: ("page" if @profile_tab == key) } %>
+  <% end %>
+  <%= link_to "Настройки", profile_path(tab: "settings"), class: ("is-active" if @profile_tab == "settings") %>
+</nav>

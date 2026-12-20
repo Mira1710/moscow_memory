@@ -16,11 +16,12 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "main", "adaptive", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
+  <body class="site-page">
+    <%= render "components/M_Menu" unless controller_path.start_with?("admin/") %>
     <% if (role = session.delete(:tab_login_role)).present? %><meta name="tab-login-role" content="<%= role %>"><% end %>
     <%= content_for?(:content) ? yield(:content) : yield %>
   </body>

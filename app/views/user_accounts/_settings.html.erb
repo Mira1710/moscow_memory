@@ -1,0 +1,16 @@
+<section id="profile-settings" class="design-form-section">
+  <h2>Настройки профиля</h2>
+  <% if @user&.errors&.any? %>
+    <%= render "errors", record: @user %>
+  <% end %>
+  <%= form_with model: current_user, url: profile_path, method: :patch, class: "design-form" do |form| %>
+    <%= form.label :name, "Имя" %><%= form.text_field :name, required: true, maxlength: 80 %>
+    <%= form.label :username, "Ник" %><%= form.text_field :username, required: true, maxlength: 30 %>
+    <%= form.label :email, "Почта" %><%= form.email_field :email, required: true %>
+    <%= form.label :password, "Новый пароль" %><%= form.password_field :password, autocomplete: "new-password" %>
+    <%= form.label :password_confirmation, "Повторите новый пароль" %><%= form.password_field :password_confirmation, autocomplete: "new-password" %>
+    <%= label_tag :current_password, "Текущий пароль для сохранения" %><%= password_field_tag :current_password, nil, required: true, autocomplete: "current-password" %>
+    <%= form.submit "Сохранить", class: "A_Button design-primary" %>
+  <% end %>
+  <%= button_to "Выйти из профиля", user_logout_path, method: :delete, class: "design-text-button" %>
+</section>

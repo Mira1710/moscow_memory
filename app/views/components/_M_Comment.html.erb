@@ -1,0 +1,18 @@
+<section class="source-comments">
+  <h2>Комментарии</h2>
+  <% comments = ArticleComment.includes(:user).where(subject: subject).order(created_at: :desc) %>
+  <% if current_user %>
+    <%= form_with url: article_comments_path, class: "source-comment-form" do |form| %>
+      <%= hidden_field_tag :subject, subject %>
+      <span class="source-comment-avatar" aria-hidden="true"><%= current_user.name.first %></span>
+      <div><%= label_tag "comment-#{subject}", "Поделитесь мнением", class: "home-visually-hidden" %><%= text_area_tag :body, nil, id: "comment-#{subject}", placeholder: "Поделитесь мнением…", maxlength: 5000, required: true %><%= form.submit "Отправить", class: "A_Button home-button" %></div>
+    <% end %>
+  <% else %><%= link_to "Войдите, чтобы оставить комментарий →", user_login_path, class: "A_Button home-button" %><% end %>
+  <p><%= comments.size %> комментариев</p>
+  <% comments.each do |comment| %>
+    <article class="M_Comment source-comment">
+      <span class="source-comment-avatar" aria-hidden="true"><%= comment.user.name.first %></span>
+      <div><b><%= comment.user.name %></b><time datetime="<%= comment.created_at.iso8601 %>"><%= comment.created_at.strftime("%d.%m.%Y") %></time><%= simple_format(h(comment.body)) %></div>
+    </article>
+  <% end %>
+</section>

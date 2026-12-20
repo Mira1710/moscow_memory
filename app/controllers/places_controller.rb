@@ -9,6 +9,8 @@ class PlacesController < ApplicationController
   end
 
   def show
+    @page_title = "Статьи"
+    return render "places/design_show" unless controller_path.start_with?("admin/")
     render "places/show"
   end
 
@@ -61,7 +63,11 @@ class PlacesController < ApplicationController
 
   private
     def places_layout
-      controller_path.start_with?("admin/") || !%w[index show].include?(action_name) ? "admin" : "application"
+      return "admin" if controller_path.start_with?("admin/")
+      return "admin" unless %w[index show].include?(action_name)
+      return "design" if action_name == "show"
+
+      "application"
     end
 
     def set_place
@@ -70,7 +76,7 @@ class PlacesController < ApplicationController
 
     def place_params
       params.require(:place).permit(
-        :name, :description, :address, :latitude, :longitude, :year_from, :year_to,
+        :name, :description, :address, :administrative_area, :district, :latitude, :longitude, :year_from, :year_to,
         :image, :image_cache, :remove_image, :category, :founded, :architectural_style,
         :architect, :sources, :article_topic, :photo_images_cache, :map_images_cache, :object_images_cache,
         new_photo_images: [], new_map_images: [], new_object_images: [],

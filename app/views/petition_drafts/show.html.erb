@@ -1,0 +1,14 @@
+<section class="design-wizard-complete <%= "design-wizard-complete--submitted" if @draft.submitted_at %>">
+  <div class="design-completion-card" role="<%= @draft.submitted_at ? "dialog" : "region" %>" aria-label="Результат сохранения инициативы">
+  <% if @draft.submitted_at %>
+    <span class="Q_Check design-complete-check" aria-hidden="true">✓</span>
+    <h1>Спасибо за инициативу!</h1>
+    <p>Петиция отправлена на проверку модераторам. Следить за статусом петиции можно в личном кабинете.</p>
+  <% else %>
+    <h1>Черновик сохранён</h1>
+    <p><%= @draft.data["title"].presence || "Новая инициатива" %></p>
+    <%= link_to "Продолжить заполнение →", edit_petition_draft_path(@draft, step: @draft.step), class: "A_Button home-button" %>
+  <% end %>
+  <%= link_to "К моим петициям →", profile_path(tab: "petitions"), class: "A_Button home-button" %>
+  </div>
+</section>

@@ -1,54 +1,80 @@
 <% content_for :title, "Статьи — Москведение" %>
-<header class="routes-mobile-header">
-  <%= link_to root_path, aria: { label: "Москведение — главная" }, class: "routes-mobile-logo" do %><%= image_tag "mobile-logo.svg", alt: "Москведение" %><% end %>
-  <span>Статьи</span>
-  <button type="button" aria-label="Открыть меню" aria-controls="articles-navigation" aria-expanded="false" data-routes-menu-target="button" data-action="routes-menu#toggle"><i aria-hidden="true">☰</i></button>
-</header>
-<h1 class="visually-hidden">Статьи</h1>
-<div class="article-catalogue">
-  <% @article_sections.each do |section| %>
-    <section class="article-topic-section article-topic-section--<%= section.fetch("id") %>" aria-labelledby="article-topic-<%= section.fetch("id") %>">
-      <% image = "article_sections/#{section.fetch("image")}" %>
-      <% active_image = section["active_image"] && "article_sections/#{section.fetch("active_image")}" %>
-      <div class="article-topic-image" aria-hidden="true">
-        <% if Rails.root.join("app/assets/images", image).file? %>
-          <%= image_tag image, alt: "", class: "article-topic-art article-topic-art--default", loading: "lazy" %>
-          <% if active_image && Rails.root.join("app/assets/images", active_image).file? %>
-            <%= image_tag active_image, alt: "", class: "article-topic-art article-topic-art--active", loading: "lazy" %>
-          <% end %>
-        <% end %>
-      </div>
-      <div class="article-topic-header">
-        <div><h2 id="article-topic-<%= section.fetch("id") %>"><%= section.fetch("title") %></h2><p><span class="article-topic-description"><%= section.fetch("description") %></span></p></div>
-      </div>
-      <div class="article-topic-cards">
-        <% section.fetch("cards").each do |card| %>
-          <%= link_to articles_path(topic: card.fetch("topic"), anchor: "article-results"), class: ["article-topic-card", ("selected" if @selected_topic == card.fetch("topic"))], aria: { current: ("true" if @selected_topic == card.fetch("topic")) } do %>
-            <h3><%= card.fetch("title") %></h3>
-            <p><%= card.fetch("description") %></p>
-          <% end %>
-        <% end %>
-      </div>
-    </section>
-  <% end %>
-</div>
-<% if @selected_topic %>
-<section id="article-results" class="catalogue-results" aria-labelledby="selected-topic-title">
-  <h2 id="selected-topic-title"><%= Place::ARTICLE_TOPICS.fetch(@selected_topic) %></h2>
-  <% if @selected_topic %><%= link_to "Все темы", articles_path(anchor: "article-results"), class: "catalogue-reset" %><% end %>
-  <div class="article-index">
-    <% @places.each do |place| %><article>
-      <h3><%= link_to place.name, place_path(place) %></h3>
-      <p><%= place.address %></p><p><%= truncate(strip_tags(place.description.to_s), length: 220) %></p>
-    </article><% end %>
-    <% if @places.empty? %><p>Материалы этой темы пока не добавлены.</p><% end %>
+<h1 class="home-visually-hidden">Статьи</h1>
+<% content_for :body_class, "design-catalogue-page" %>
+<% if @article_group %>
+  <nav class="design-breadcrumbs" aria-label="Раздел статей"><%= link_to @article_section.fetch("title"), articles_path(section: @article_section.fetch("id")) %></nav>
+  <%= render "components/O_ArticleHeader", title: @article_group[:intro].fetch("title") %>
+  <div class="design-grid design-grid--three">
+    <% @article_group[:cards].each do |card| %>
+      <%= render "components/M_Card", figma_card: card %>
+    <% end %>
   </div>
-</section>
+<% elsif @article_section %>
+  <div class="source-catalogue">
+    <% @catalogue_sections.each do |section| %>
+      <% intro = section[:intro] %>
+      <% featured = intro["height"] > 216 %>
+      <section class="O_CardsList source-catalogue-section">
+        <div class="source-catalogue-intro <%= 'source-catalogue-intro--featured' if featured %>">
+          <article class="M_Card source-catalogue-feature">
+            <%= render "components/M_Photo", photo: intro["image"], label: intro["title"] %>
+            <div class="source-catalogue-feature-copy">
+              <h2><%= intro["title"] %></h2>
+              <% if intro["description"].present? %>
+                <p><%= intro["description"] %></p>
+              <% end %>
+              <% if featured %>
+                <%= link_to "Читать полностью →", design_card_destination(intro), class: "A_Button home-button source-catalogue-read" %>
+              <% end %>
+            </div>
+          </article>
+        </div>
+        <div class="source-catalogue-cards">
+          <% section[:cards].each do |card| %>
+            <%= render "components/M_Card", figma_card: card %>
+          <% end %>
+        </div>
+        <details class="source-catalogue-more">
+          <summary class="A_Button home-button <%= 'source-catalogue-expand' if featured %>" aria-label="Статьи: <%= intro['title'] %>">
+            <% if featured %>
+              <span class="source-catalogue-plus" aria-hidden="true">+</span>
+            <% else %>
+              <span>Статьи: <%= section[:cards].size %></span>
+              <span class="source-catalogue-chevron" aria-hidden="true">⌄</span>
+            <% end %>
+          </summary>
+          <ul class="source-catalogue-links" aria-label="Статьи: <%= intro['title'] %>">
+            <% section[:cards].each do |card| %>
+              <li><%= link_to card.fetch("title"), design_card_destination(card) %></li>
+            <% end %>
+          </ul>
+        </details>
+      </section>
+    <% end %>
+  </div>
+<% elsif @selected_topic %>
+  <%= render "components/O_ArticleHeader", title: Place::ARTICLE_TOPICS.fetch(@selected_topic) %>
+  <%= link_to "Все темы →", articles_path, class: "A_Button home-button" %>
+  <section id="article-results" class="design-section article-index">
+    <div class="design-grid design-grid--three">
+      <% @places.each do |place| %>
+        <%= render "components/M_Card", destination: place_path(place), title: place.name,
+            description: design_card_description(place), image: design_card_image(place) %>
+      <% end %>
+    </div>
+    <% if @places.empty? %>
+      <p class="design-empty">Материалы этой темы пока не добавлены.</p>
+    <% end %>
+  </section>
+<% else %>
+  <div class="design-catalogue">
+    <% @article_sections.each_with_index do |section, index| %>
+      <%= link_to articles_path(section: section.fetch("id")), class: "O_SectionPreview design-catalogue-row" do %>
+        <%= image_tag "articles-section-#{index + 1}.png", alt: "", class: "design-catalogue-image" %>
+        <span class="design-catalogue-copy"><span class="design-catalogue-title"><%= section.fetch("title") %><small><%= design_cards("статьи: #{section.fetch("title").downcase}").count { |card| card["x"] > 0 } %> статей</small></span>
+          <span><%= section.fetch("description") %></span>
+        </span>
+      <% end %>
+    <% end %>
+  </div>
 <% end %>
-<div class="routes-space" aria-hidden="true"></div>
-<footer class="site-footer routes-footer">
-  <div>Цифровой архив Москвы.<br>© Москведение, <%= Date.current.year %></div>
-  <div><%= link_to "Источники", places_path %></div>
-  <div class="footer-links"><button type="button" disabled title="Добавьте ссылку на вашу политику">Политика конфиденциальности</button><button type="button" disabled title="Добавьте контакт проекта">Обратная связь</button></div>
-  <div class="footer-links"><button type="button" disabled title="Добавьте адрес канала">Telegram ↗</button><button type="button" disabled title="Добавьте адрес сообщества">VK ↗</button></div>
-</footer>

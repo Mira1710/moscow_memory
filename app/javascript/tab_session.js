@@ -1,5 +1,12 @@
 const keyFor = role => `moscow-memory:${role}:signed-in`
 
+function showSessionError(account, text) {
+  const message = document.createElement("p")
+  message.textContent = text
+  account.replaceChildren(message)
+  account.style.visibility = "visible"
+}
+
 function checkTabSession() {
   const login = document.querySelector('meta[name="tab-login-role"]')
   try {
@@ -16,21 +23,20 @@ function checkTabSession() {
     }
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content
     fetch("/tab_session", {
-      method: "DELETE", credentials: "same-origin",
+      method: "DELETE",
+      credentials: "same-origin",
       headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf || "" },
       body: JSON.stringify({ role })
     }).then(response => {
       if (!response.ok) throw new Error("Session cleanup failed")
       location.replace(role === "admin" ? "/admin/login" : "/login")
     }).catch(() => {
-      account.replaceChildren(Object.assign(document.createElement("p"), { textContent: "Не удалось проверить вход. Обновите страницу." }))
-      account.style.visibility = "visible"
+      showSessionError(account, "Не удалось проверить вход. Обновите страницу.")
     })
   } catch (_) {
     const account = document.querySelector("[data-account-role]")
     if (account) {
-      account.replaceChildren(Object.assign(document.createElement("p"), { textContent: "Разрешите хранение данных сайта в браузере и войдите снова." }))
-      account.style.visibility = "visible"
+      showSessionError(account, "Разрешите хранение данных сайта в браузере и войдите снова.")
     }
   }
 }
@@ -38,6 +44,6 @@ function checkTabSession() {
 document.addEventListener("turbo:load", checkTabSession)
 document.addEventListener("turbo:submit-start", event => {
   const path = new URL(event.target.action, location.origin).pathname
-  const role = path === "/admin/logout" ? "admin" : path === "/logout" ? "user" : null
-  if (role) sessionStorage.removeItem(keyFor(role))
+  if (path === "/admin/logout") sessionStorage.removeItem(keyFor("admin"))
+  if (path === "/logout") sessionStorage.removeItem(keyFor("user"))
 })

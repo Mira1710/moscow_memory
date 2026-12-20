@@ -1,0 +1,24 @@
+<section class="home-join-card" data-controller="launch-signup" style="--home-join-background: url('<%= asset_path("fon podpiski.png") %>')">
+  <h3>Присоединяйтесь к Москведению</h3>
+  <%= form_with url: launch_subscriptions_path, data: { turbo: false, action: "input->launch-signup#validate change->launch-signup#validate submit->launch-signup#submit" } do |form| %>
+    <%= form.hidden_field :source, value: "map" %>
+    <%= form.label :name, "Имя", for: "home-join-name" %>
+    <%= form.text_field :name, id: "home-join-name", placeholder: "Введите", maxlength: 80, autocomplete: "name", data: { homepage_target: "name" } %>
+    <%= form.label :email, "Почта", for: "home-join-email" %>
+    <%= form.email_field :email, id: "home-join-email", placeholder: "e-mail", required: true, maxlength: 254, autocomplete: "email", data: { launch_signup_target: "email", homepage_target: "email" } %>
+    <label class="home-consent">
+      <%= form.check_box :consent, { required: true, data: { launch_signup_target: "consent" } }, "1", "0" %>
+      <span>Согласен на обработку почты для уведомлений о проекте</span>
+    </label>
+    <p class="home-signup-status" role="status" data-launch-signup-target="status"></p>
+    <div class="home-join-actions">
+      <%= form.button "Подписаться на рассылку", type: "submit", class: "home-button", disabled: true, data: { launch_signup_target: "button" } %>
+      <button type="button" class="home-button home-button--red" data-action="homepage#register" data-registration-url="<%= user_registration_path %>">Продолжить регистрацию</button>
+    </div>
+  <% end %>
+  <dialog class="home-signup-dialog" data-launch-signup-target="dialog" aria-labelledby="home-signup-title">
+    <h2 id="home-signup-title">Спасибо за интерес!</h2>
+    <p>Почта сохранена. Мы сообщим о запуске Москведения.</p>
+    <button class="home-button" type="button" data-action="launch-signup#close" autofocus>Закрыть</button>
+  </dialog>
+</section>

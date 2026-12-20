@@ -1,0 +1,5 @@
+<span class="M_Photo source-photo">
+  <% if photo %>
+    <%= image_tag photo.fetch("asset"), alt: label, loading: "lazy" %>
+  <% end %>
+</span>

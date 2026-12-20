@@ -1,0 +1,7 @@
+<header class="O_ArticleHeader design-article-header">
+  <p class="design-eyebrow"><%= local_assigns[:eyebrow] || "История Москвы" %></p>
+  <h1 class="A_Header"><%= title %></h1>
+  <% if local_assigns[:description].present? %>
+    <p><%= description %></p>
+  <% end %>
+</header>

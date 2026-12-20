@@ -1,6 +1,12 @@
 class ApplicationController < ActionController::Base
   allow_browser versions: :modern
 
+  rescue_from ActiveRecord::RecordNotFound do
+    @page_title = "Москведение"
+    @places = Place.order(:name).limit(2)
+    render "design_errors/show", layout: "design", status: :not_found
+  end
+
   stale_when_importmap_changes
 
   helper_method :current_admin, :admin_signed_in?, :admin_interface?

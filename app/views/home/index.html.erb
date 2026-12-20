@@ -1,98 +1,156 @@
-<% content_for :title, "Архитектурная память Москвы" %>
-<div class="moscow-memory map-page" data-controller="memory-map"
-     data-memory-map-key-value="<%= ENV.fetch('YANDEX_MAPS_API_KEY', '') %>"
-     data-action="keydown.esc@window->memory-map#close turbo:before-cache@document->memory-map#teardown">
-  <header class="mobile-map-header">
-    <%= link_to root_path, class: "mobile-map-logo", aria: { label: "Москведение — главная" } do %><%= image_tag "mobile-logo.svg", alt: "Москведение" %><% end %>
-    <span class="mobile-map-title">Карта</span>
-    <button type="button" class="mobile-menu-toggle" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobile-map-navigation" data-action="memory-map#toggleMenu"><span></span><span></span><span></span></button>
+<% cards = design_cards("главная") %>
+<%= render "components/M_Menu" %>
+
+<main class="home-main">
+  <header class="home-hero">
+    <h1>Москведение: архив архитектурной истории Москвы</h1>
+    <%= render "components/O_Search", map_search: false %>
+    <nav class="home-shortcuts" aria-label="Быстрые переходы">
+      <%= link_to "история районов", "#districts" %>
+      <%= link_to "маршруты", "#walks" %>
+      <%= link_to "места под угрозой", "#preservation" %>
+      <%= link_to "архив", "#archive" %>
+      <%= link_to "исчезнувшее", "#vanished" %>
+    </nav>
   </header>
-  <%= render "shared/sidebar", active_section: "map" %>
-  <main>
-    <section class="map-layout" aria-label="Карта и статья">
-      <div class="map" data-memory-map-target="map" aria-label="Интерактивная карта Москвы"></div>
-      <p class="map-status" data-memory-map-target="status" role="status">Загрузка карты…</p>
-      <div class="intro-stack">
-        <section class="card">
-          <h1>Что было здесь раньше?</h1>
-          <p>Исследуйте Москву через архивные фотографии и узнайте всё о её изменениях в разные исторические и архитектурные эпохи со времён основания города</p>
-          <span class="red">Подсказка</span>
-          <p>Выберите метку, год или период:
-             в открывшемся блоке статьи мы собрали пример цифрового исторического архива </p>
-        </section>
-        <section class="card launch-card">
-          <h2>Скоро запуск!</h2>
-          <p>Оставьте почту, и мы уведомим о начале работы сервиса изучения Москвы</p>
-          <%= render "shared/launch_signup", source: "map" %>
-        </section>
-      </div>
-      <section class="map-places" aria-label="Метки">
-        <button class="panel-toggle" type="button" data-action="memory-map#togglePanel" aria-expanded="false" aria-controls="memory-place-list">Метки <span aria-hidden="true">+</span></button>
-        <div id="memory-place-list" class="place-list" hidden>
-          <div class="category-list" role="group" aria-label="Категории меток">
-            <% HomeHelper::MAP_CATEGORIES.each do |key, label| %>
-              <label class="category-filter">
-                <input type="checkbox" checked value="<%= key %>" data-action="memory-map#filter">
-                <% if (icon = map_category_asset(key)) %><%= image_tag icon, alt: "", class: "category-icon" %><% else %><span class="category-icon category-icon-empty" aria-hidden="true"></span><% end %>
-                <span><%= label %></span>
-              </label>
-            <% end %>
-          </div>
 
-        </div>
-      </section>
-      <section class="interval" aria-label="Шаг временной шкалы">
-        <button class="panel-toggle" type="button" data-action="memory-map#togglePanel" aria-expanded="false" aria-controls="memory-interval-options">Интервал <span aria-hidden="true">+</span></button>
-        <div id="memory-interval-options" hidden>
-          <div class="interval-buttons">
-            <% [50, 10, 1].each do |step| %>
-              <button type="button" data-action="memory-map#setStep" data-step="<%= step %>" aria-pressed="<%= step == 10 %>"><%= step %> <%= step == 1 ? "год" : "лет" %></button>
-            <% end %>
-          </div>
-        </div>
-      </section>
-
+  <% if @query.present? %>
+    <section class="home-search-results" id="search-results" aria-labelledby="search-title">
+      <h2 id="search-title">Результаты поиска</h2>
+      <% if @search_results.any? %>
+        <ul><% @search_results.each do |place| %>
+          <li><%= link_to place.name, place_path(place) %><span><%= place.address %></span></li>
+        <% end %></ul>
+      <% else %><p>По запросу «<%= @query %>» ничего не найдено. Попробуйте другое название или адрес.</p><% end %>
     </section>
-    <section class="timeline" aria-label="Временная шкала">
-      <input type="hidden" value="<%= Date.current.year %>" data-memory-map-target="year">
-      <input type="checkbox" checked hidden data-memory-map-target="allYears">
-      <output class="visually-hidden" aria-live="polite" data-memory-map-target="yearLabel"><%= Date.current.year %></output>
-      <div class="year-track" data-memory-map-target="years" role="group" aria-label="Выбрать год"></div>
-      <div class="period-track" role="group" aria-label="Исторические периоды">
-        <% [["Реконструкция", 1935, 1941], ["ВОВ и восстановление", 1941, 1960], ["Жилые дома", 1960, 1990], ["Коммерциализация", 1990, 2010], ["Современный урбанизм", 2010, Date.current.year]].each do |label, year, finish| %>
-          <button type="button" data-axis-from="<%= year %>" data-axis-to="<%= finish %>" title="<%= label %>" data-action="memory-map#selectYear" data-year="<%= year %>"><%= label %></button>
-        <% end %>
-      </div>
-      <div class="place-period-track" data-memory-map-target="placePeriods" hidden></div>
-      <div class="style-track" aria-label="Архитектурные направления">
-        <% [["Сталинский ампир", 1930, 1955], ["Советский модернизм", 1955, 1970], ["Брутализм", 1970, 1980], ["Функционализм", 1980, 1990], ["Деконструктивизм", 1990, 2010], ["Неоклассицизм, хай-тек", 2010, Date.current.year]].each do |label, year, finish| %><span data-axis-from="<%= year %>" data-axis-to="<%= finish %>" title="<%= label %>"><%= label %></span><% end %>
-      </div>
-    </section>
-      <aside id="memory-article" class="article" data-memory-map-target="article" aria-label="Статья о месте" hidden>
-        <button type="button" class="close-article" data-action="memory-map#close" data-memory-map-target="close" aria-label="Закрыть статью">×</button>
-        <div class="article-scroll" tabindex="0" data-memory-map-target="scroll">
-          <div class="article-body" data-memory-map-target="body"></div>
-        </div>
-      </aside>
-    <div class="layout-spacer" aria-hidden="true"></div>
-    <footer class="site-footer">
-      <div>Цифровой архив Москвы.<br>© Москведение, <%= Date.current.year %></div>
-      <div><%= link_to "Источники", "#memory-sources", data: { action: "memory-map#showSources" } %></div>
-      <div class="footer-links"><button type="button" disabled title="Добавьте ссылку на вашу политику">Политика конфиденциальности</button><button type="button" disabled title="Добавьте контакт проекта">Обратная связь</button></div>
-      <div class="footer-links"><button type="button" disabled title="Добавьте адрес канала">Telegram ↗</button><button type="button" disabled title="Добавьте адрес сообщества">VK ↗</button></div>
-    </footer>
-    <dialog id="memory-sources" data-memory-map-target="sources">
-      <button type="button" class="sources-close" data-action="memory-map#closeSources" aria-label="Закрыть">×</button>
-      <h2>Источники</h2><p>Объекты и исторические состояния загружаются из архива проекта Moscow Memory. Библиографические ссылки к материалам нужно добавить отдельно.</p>
-      <a href="https://yandex.ru/maps/" target="_blank" rel="noopener">Картографическая основа — Яндекс Карты</a>
-    </dialog>
-  </main>
-  <% @places.each do |place| %>
-    <template data-memory-map-target="place" data-place-id="<%= place.id %>"
-              data-category="<%= map_place_category(place) %>" data-icon="<%= map_marker_asset(place) %>"
-              data-name="<%= place.name %>" data-latitude="<%= place.latitude %>" data-longitude="<%= place.longitude %>"
-              data-from="<%= place.year_from %>" data-to="<%= place.year_to %>">
-      <%= render "map_article", place: place %>
-    </template>
   <% end %>
-</div>
+
+  <div class="home-content">
+    <section class="home-feature" aria-labelledby="explore-title">
+      <%= link_to memory_map_path, class: "home-map-preview", aria: { label: "Открыть интерактивную карту Москвы" } do %>
+        <%= image_tag "left.png", alt: "Карта Москвы с категориями мест, интервалом и временной шкалой", width: 580, height: 684, fetchpriority: "high" %>
+      <% end %>
+      <div class="home-feature-copy">
+        <h2 id="explore-title">Исследуйте город</h2>
+        <p>Карта демонстрирует перемены знакомых мест и формирование современного облика города. Внесённые в архив метки разбиты на категории, а их появление можно отследить с помощью таймлайна времени, исторического периода и архитектурного стиля.</p>
+        <div class="home-cards home-cards--three">
+          <% cards.select { |card| card["y"] < 900 }.each do |card| %>
+            <%= render "components/M_Card", figma_card: card %>
+          <% end %>
+        </div>
+        <%= link_to memory_map_path, class: "A_Button home-button" do %>Исследовать историю <span aria-hidden="true">→</span><% end %>
+      </div>
+    </section>
+
+    <section id="walks" class="home-feature home-walks" aria-labelledby="walks-title">
+      <%= link_to memory_map_path(mode: "routes"), class: "home-map-preview", aria: { label: "Открыть маршруты по Москве" } do %>
+        <%= image_tag "left2.png", alt: "Карта Москвы для выбора прогулки", width: 580, height: 684, loading: "lazy" %>
+      <% end %>
+      <div class="home-feature-copy">
+        <h2 id="walks-title">Маршруты</h2>
+        <p>Открывайте Москву через тематические онлайн-прогулки, исследуя историю мест через статьи и архив, а также делитесь своими любимыми местами</p>
+        <div class="home-cards home-cards--two">
+          <% cards.select { |card| card["y"] > 1200 && card["y"] < 1800 }.each do |card| %>
+            <%= render "components/M_Card", figma_card: card, destination: memory_map_path(mode: "routes", item: "route-zamoskvorechye") %>
+          <% end %>
+        </div>
+        <%= link_to memory_map_path(mode: "routes"), class: "A_Button home-button" do %>Пройти маршрут <span aria-hidden="true">→</span><% end %>
+      </div>
+    </section>
+
+    <section class="home-history" aria-labelledby="history-title">
+      <h2 class="A_Header home-section-title" id="history-title">История Москвы</h2>
+      <section id="districts" class="home-history-group" aria-labelledby="districts-title">
+        <h2 id="districts-title">Районы</h2>
+        <p>У каждого района свой характер и ритм жизни. В статьях разбираемся, как Москва росла и менялась.</p>
+        <div class="home-cards home-cards--five">
+          <% cards.select { |card| card["y"] == 2116 }.each do |card| %>
+            <%= render "components/M_Card", figma_card: card %>
+          <% end %>
+        </div>
+      </section>
+      <section id="vanished" class="home-history-group" aria-labelledby="vanished-title">
+        <h2 id="vanished-title">Исчезнувшее</h2>
+        <p>Здания, улицы и целые кварталы исчезают, но их историю можно восстановить по фотографиям, картам и документам.<br>Мы исследуем причины сносов, судьбы архитектурных памятников и то, как утрата отдельных объектов поменяла облик Москвы.</p>
+        <div class="home-cards home-cards--two">
+          <% cards.select { |card| card["y"] == 2459 }.each do |card| %>
+            <%= render "components/M_Card", figma_card: card %>
+          <% end %>
+        </div>
+      </section>
+      <section id="archive" class="home-history-group" aria-labelledby="archive-title">
+        <h2 id="archive-title">Архив</h2>
+        <p>История складывается из следов визуальных и звуковых свидетельств. Собираем фотографии, исторические документы и звуки города. Вы можете участвовать!</p>
+        <div class="home-archive-grid">
+          <% [["Фото", "photo", "photography", "Загрузить фото"], ["Документы", "map", "maps", "Загрузить документ"], ["Звуки", "sound", "sounds", "Загрузить звук"]].each_with_index do |(label, kind, topic, button), index| %>
+            <div class="home-archive-item">
+              <%= render "components/M_Card", figma_card: cards.select { |card| card["y"] == 2784 }[index], destination: articles_path(topic: topic) %>
+              <%= link_to new_profile_submission_path(kind: kind), class: "A_Button home-button" do %><%= button %> <span aria-hidden="true">→</span><% end %>
+            </div>
+          <% end %>
+        </div>
+      </section>
+    </section>
+
+    <section id="preservation" class="home-preservation" aria-labelledby="preservation-title">
+      <h2 class="A_Header home-section-title" id="preservation-title">Бережно к сохранению</h2>
+      <%= render "components/O_StatRow" %>
+      <div class="home-preservation-text">
+        <div class="home-preservation-history home-preservation-history--left">
+          <h3>13 ноября 2024</h3>
+          <p>Московская городская Дума приняла закон №24 «Об объектах культурного наследия в городе Москве». До этого объекты, ещё не включённые в Единый государственный реестр, но выявленные в роли ценных, находились под охраной до тех пор, пока уполномоченный орган не принимал решение об отказе их включения в реестр в результате историко-культурной экспертизы.</p>
+          <p>Принятый закон предписывал снятие с государственной охраны всех памятников, не перенесённых в Единый госреестр до 1 июля 2024, и предусматривал новое формирование списка до 1 июля 2025.</p>
+        </div>
+        <div class="home-preservation-point home-preservation-point--loss">
+          <h3 class="home-loss-title">Что город теряет сегодня?</h3>
+          <p>Некоторые здания, лишённые охранного статуса, уже снесены. Ежечасно появляются проекты застройки, угрожающие историческому облику Москвы.</p>
+        </div>
+        <div class="home-preservation-history home-preservation-history--right">
+          <h3>25 декабря 2024</h3>
+          <p>Снятие с государственной охраны объекта, который не был принят в новый реестр к 1 января 2025, стало автоматическим и более не требовало отдельных экспертиз и предписаний. Вступило в силу 1 января 2025.</p>
+          <p>Среди 1356 исключённых объектов — палаты XVII века, постройки эпохи барокко и классицизма, работы выдающихся архитекторов, мемориальные адреса деятелей науки и культуры, исторические здания федеральных органов власти, посольства, погребения героев войн.</p>
+        </div>
+        <div class="home-preservation-point home-preservation-point--care">
+          <h3 class="home-care-title">Что предлагаем мы?</h3>
+          <p>Исторические здания продолжают разрушаться и оказываются под угрозой сноса. Следите за их судьбой и поддерживайте инициативы по сохранению.</p>
+        </div>
+      </div>
+      <div class="home-feature home-preservation-feature">
+        <div class="home-comparison-column">
+          <%= render "components/O_Comparison" %>
+          <p class="home-comparison-caption">Здание на Хитровке</p>
+          <div class="home-petition-statistics">
+            <span class="home-petition-total">8 242 <span>/</span> 10 000</span>
+            <span>уже поддержали инициативу</span>
+          </div>
+          <progress class="home-petition-progress" value="8242" max="10000" aria-label="Поддержали инициативу: 8242 из 10000"></progress>
+          <%= link_to "Подписать петицию", memory_map_path(mode: "threatened"), class: "A_Button home-button home-petition-button" %>
+        </div>
+        <div class="home-cards home-cards--two">
+          <% cards.select { |card| card["y"] >= 3763 }.each do |card| %>
+            <%= render "components/M_Card", figma_card: card, destination: (card["title"] == "Дома на Волхонке" ? memory_map_path(mode: "threatened", item: "petition-volkhonka", view: "full") : design_card_destination(card)) %>
+          <% end %>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-join" aria-labelledby="join-title">
+      <h2 class="A_Header home-section-title" id="join-title">Стань частью истории Москвы</h2>
+      <div class="home-join-grid">
+        <%= render "join_form" %>
+        <div class="home-join-benefits">
+          <div><h3>Исследуйте</h3><p>Проходите онлайн-маршруты, знакомьтесь со статьями, следите за избранными местами и районами</p></div>
+          <div><h3>Участвуйте</h3><p>Создавайте собственные маршруты и петиции, участвуйте в обсуждениях, делитесь находками для архива.</p></div>
+          <div><h3>Получайте</h3><p>Получайте баллы за вклад в развитие проекта и обменивайте их на билеты на экскурсии и мерч.</p></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<%= render "components/O_Footer", map_footer: false %>
+<dialog class="home-privacy" data-homepage-target="privacy">
+  <h2>Подписка на новости</h2>
+  <p>При подписке адрес электронной почты сохраняется в базе проекта для уведомления о запуске. Имя в рассылку не передаётся.</p>
+  <button type="button" class="A_Button home-button" data-action="homepage#closePrivacy">Закрыть</button>
+</dialog>

@@ -9,7 +9,10 @@ export default class extends Controller {
     this.mobile = window.matchMedia("(max-width: 767px)")
     this.motion = window.matchMedia("(prefers-reduced-motion: reduce)")
     this.schedule = () => {
-      if (!this.frame) this.frame = requestAnimationFrame(() => { this.frame = null; this.paint() })
+      if (!this.frame) this.frame = requestAnimationFrame(() => {
+        this.frame = null
+        this.paint()
+      })
     }
     this.element.addEventListener("scroll", this.schedule, { passive: true })
     this.motion.addEventListener("change", this.schedule)
@@ -34,17 +37,31 @@ export default class extends Controller {
     this.slidesTarget.scrollBy({ left: this.slidesTarget.clientWidth * direction, behavior: this.motion.matches ? "instant" : "smooth" })
   }
 
-  previousSlide() { this.moveSlide(-1) }
-  nextSlide() { this.moveSlide(1) }
+  previousSlide() {
+    this.moveSlide(-1)
+  }
+
+  nextSlide() {
+    this.moveSlide(1)
+  }
 
   slideKey(event) {
-    if (event.key === "ArrowRight") { event.preventDefault(); this.nextSlide() }
-    if (event.key === "ArrowLeft") { event.preventDefault(); this.previousSlide() }
+    if (event.key === "ArrowRight") {
+      event.preventDefault()
+      this.nextSlide()
+    }
+    if (event.key === "ArrowLeft") {
+      event.preventDefault()
+      this.previousSlide()
+    }
   }
 
   paint() {
     if (this.mobile.matches) {
-      this.mapFrameTargets.forEach(section => { section.inert = false; section.setAttribute("aria-hidden", "false") })
+      this.mapFrameTargets.forEach(section => {
+        section.inert = false
+        section.setAttribute("aria-hidden", "false")
+      })
       return
     }
     const reduced = this.motion.matches
@@ -60,10 +77,15 @@ export default class extends Controller {
     const maps = reduced ? 0 : this.progress(this.mapsTarget)
     const second = clamp((maps - .2) / .25)
     const third = clamp((maps - .6) / .25)
-    const active = third > .6 ? 2 : second > .6 ? 1 : 0
+    let active = 0
+    if (second > .6) active = 1
+    if (third > .6) active = 2
+
+    const reveals = [1, second, third]
+    const opacities = [1 - second, second * (1 - third), third]
     this.mapFrameTargets.forEach((section, index) => {
-      const reveal = index === 0 ? 1 : index === 1 ? second : third
-      const opacity = index === 0 ? 1 - second : index === 1 ? second * (1 - third) : third
+      const reveal = reveals[index]
+      const opacity = opacities[index]
       section.style.setProperty("--frame-opacity", reduced ? 1 : opacity)
       section.style.setProperty("--frame-rise", `${(1 - reveal) * 90}px`)
       const hidden = !reduced && index !== active

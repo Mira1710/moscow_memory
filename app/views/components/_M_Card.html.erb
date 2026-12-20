@@ -1,0 +1,55 @@
+<% if local_assigns[:figma_card] %>
+  <% card = figma_card %>
+  <%= link_to local_assigns[:destination] || design_card_destination(card), class: ["M_Card", "source-card", ("source-card--wide-photo" if card["width"] >= 564), local_assigns[:variant]] do %>
+    <%= render "components/M_Photo", photo: card["image"], label: card["title"] %>
+    <span class="source-card-copy">
+      <span class="source-card-title"><%= card["title"] %></span>
+      <% if card["description"].present? %><span class="source-card-description"><%= card["description"] %></span><% end %>
+    </span>
+  <% end %>
+<% elsif local_assigns[:place] %>
+  <button type="button" class="M_Card place-link atlas-card"
+          data-memory-map-target="card" data-place-id="<%= place.id %>" data-name="<%= place.name %>"
+          data-action="memory-map#open" aria-controls="memory-article" aria-expanded="false">
+    <% if place.image.present? %>
+      <%= image_tag place.image.url, alt: "", class: "atlas-card-image", loading: "lazy" %>
+    <% else %>
+      <span class="atlas-card-image atlas-card-placeholder" aria-hidden="true"></span>
+    <% end %>
+    <span class="atlas-card-copy">
+      <span class="atlas-card-title"><%= place.name %></span>
+      <span class="atlas-card-description"><%= truncate(strip_tags(place.description.to_s), length: 130) %></span>
+    </span>
+  </button>
+<% elsif local_assigns[:title] %>
+<%= link_to destination, class: ["M_Card", "design-card", local_assigns[:variant]] do %>
+  <% if local_assigns[:image].present? %>
+    <%= image_tag image, class: ["design-card-image", ("design-card-image--color" if local_assigns[:color_image])], alt: "", loading: "lazy" %>
+  <% else %>
+    <span class="design-card-image design-placeholder" aria-hidden="true"></span>
+  <% end %>
+  <span class="design-card-copy">
+    <% if local_assigns[:tag].present? %><span class="A_Tag design-tag"><%= tag %></span><% end %>
+    <span class="design-card-title"><%= title %></span>
+    <% if local_assigns[:description].present? %><span class="design-card-description"><%= description %></span><% end %>
+  </span>
+<% end %>
+<% else %>
+  <%= link_to destination, class: ["M_Card", "home-card", ("home-card--route" if local_assigns[:info])], aria: { label: label } do %>
+    <div class="home-card-image" aria-hidden="true">
+      <% if local_assigns[:image].present? %>
+        <%= image_tag image, alt: "", class: "home-card-art" %>
+      <% end %>
+      <% if local_assigns[:tag] %>
+        <span class="A_Tag home-card-tag">тег</span>
+      <% end %>
+    </div>
+    <div class="home-card-copy">
+      <h3>Заголовок</h3>
+      <p>Описание</p>
+      <% if local_assigns[:info] %>
+        <span class="home-card-info">info&nbsp; info&nbsp; info</span>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

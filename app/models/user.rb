@@ -1,6 +1,9 @@
 class User < ApplicationRecord
+  has_many :article_comments, dependent: :destroy
   has_secure_password
   normalizes :email, :username, with: ->(value) { value.strip.downcase }
+  has_one :mini_app_journal, dependent: :nullify
+  has_many :petition_drafts, dependent: :destroy
   has_many :profile_submissions, dependent: :destroy
   has_many :saved_routes, dependent: :destroy
   has_many :saved_places, dependent: :destroy

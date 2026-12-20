@@ -1,0 +1,24 @@
+<% detail = design_detail("petition") %>
+<article class="source-petition-article">
+  <div class="source-article-cover"><%= render "components/M_Photo", photo: detail["hero"], label: "Дома на Волхонке" %></div>
+  <%= render "shared/article_body", blocks: detail["intro"].select { |block| block["y"] < 1844 } %>
+  <section class="source-petition-signing" data-controller="petition">
+    <h2>Сбор подписей</h2>
+    <% petition = MiniAppPetition.find_by(title: "Сохранить исторические дома на Волхонке") %>
+    <div class="home-petition-statistics"><span class="home-petition-total"><span data-petition-target="count"><%= number_with_delimiter(8242 + (petition&.signatures&.count || 0), delimiter: " ") %></span> / 10 000</span><span>уже поддержали инициативу</span></div>
+    <progress class="home-petition-progress" data-petition-target="progress" value="<%= 8242 + (petition&.signatures&.count || 0) %>" max="10000"></progress>
+    <h3>Адресат петиции</h3><p>Правительство города Москвы</p>
+    <h3>Подписать</h3>
+    <% if current_user %>
+      <%= form_with url: support_volkhonka_path, class: "source-sign-form", data: { turbo: false, action: "submit->petition#submit" } do |form| %>
+        <div><%= label_tag :signer_name, "Имя" %><%= text_field_tag :signer_name, current_user.name, readonly: true %></div>
+        <div><%= label_tag :signer_username, "Ник" %><%= text_field_tag :signer_username, current_user.username, readonly: true %></div>
+        <div><%= label_tag :signer_email, "Почта" %><%= email_field_tag :signer_email, current_user.email, readonly: true %></div>
+        <%= form.submit "Подписать", class: "A_Button home-button" %>
+      <% end %>
+    <% else %><%= link_to "Войти и подписать →", user_login_path, class: "A_Button home-button" %><% end %>
+    <p class="petition-status" role="status" data-petition-target="status"></p>
+    <%= render "shared/petition_done" %>
+  </section>
+  <%= render "components/M_Comment", subject: "petition-volkhonka" %>
+</article>

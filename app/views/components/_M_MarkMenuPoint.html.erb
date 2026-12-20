@@ -1,0 +1,7 @@
+<label class="M_MarkMenuPoint category-filter">
+  <input type="checkbox" checked value="<%= key %>" data-action="memory-map#filter">
+  <% if (icon = map_category_asset(key)) %>
+    <%= image_tag icon, alt: "", class: "A_Mark category-icon", width: 30, height: 30 %>
+  <% else %><span class="category-icon" aria-hidden="true"></span><% end %>
+  <span><%= label %></span>
+</label>

@@ -13,8 +13,12 @@
       </tr><% end %></tbody>
     </table></div>
     <nav class="subscription-pagination" aria-label="Страницы подписчиков">
-      <% if @page > 1 %><%= link_to "← Назад", admin_launch_subscriptions_path(page: @page - 1) %><% end %>
-      <% if @count > @page * 50 %><%= link_to "Далее →", admin_launch_subscriptions_path(page: @page + 1) %><% end %>
+      <% if @page > 1 %>
+        <%= link_to "← Назад", admin_launch_subscriptions_path(page: @page - 1) %>
+      <% end %>
+      <% if @count > @page * 50 %>
+        <%= link_to "Далее →", admin_launch_subscriptions_path(page: @page + 1) %>
+      <% end %>
     </nav>
   <% end %>
 </section>

@@ -3,7 +3,7 @@ require "test_helper"
 class SeedsTest < ActiveSupport::TestCase
   test "seed repeats preserve edits, uploads, removed periods and unrelated articles" do
     original = places(:one)
-    assert_difference("Place.count", 3) do
+    assert_difference("Place.count", 4) do
       assert_difference("HistoricalState.count", 4) { assert_output(/статей: 3/) { load Rails.root.join("db/seeds.rb") } }
     end
     place = Place.find_by!(seed_key: "demo-melnikov")

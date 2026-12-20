@@ -1,0 +1,41 @@
+<% content_for :body_class, "design-arbat-page" %>
+<%= image_tag @story["hero"], alt: "Арбат", class: "design-story-hero" %>
+<article class="arbat-article">
+  <header class="O_ArticleHeader arbat-copy arbat-heading"><h1>Арбат</h1></header>
+  <div class="arbat-copy arbat-intro"><%= simple_format(@arbat["intro"]) %></div>
+  <h2 class="arbat-copy arbat-history-title">История</h2>
+  <% @arbat["history"].each do |period| %>
+    <section class="arbat-period <%= "arbat-period--illustrated" if period["image"] %>">
+      <% if period["image"] %>
+        <figure class="M_Photo arbat-period-photo">
+          <%= image_tag period["image"], alt: period["caption"], loading: "lazy" %>
+          <figcaption><%= period["caption"] %></figcaption>
+        </figure>
+      <% end %>
+      <div class="arbat-period-copy">
+        <h3><strong><%= period["title"] %></strong> <span><%= period["date"] %></span></h3>
+        <%= simple_format(period["body"]) %>
+      </div>
+    </section>
+  <% end %>
+  <section class="arbat-copy arbat-features">
+    <% @arbat["features"].each_with_index do |feature, index| %>
+      <% if index == 0 %>
+        <h2><%= feature["title"] %></h2>
+      <% else %>
+        <h3><%= feature["title"] %></h3>
+      <% end %>
+      <%= simple_format(feature["body"]) %>
+    <% end %>
+  </section>
+  <h2 class="arbat-copy arbat-section-title">Утраченное</h2>
+  <div class="arbat-lost">
+    <% @arbat["lost"].each do |card| %>
+      <%= render "components/O_ArticleCard", card: card %>
+    <% end %>
+  </div>
+  <h2 class="arbat-copy arbat-section-title">Под угрозой сейчас</h2>
+  <div class="arbat-copy">
+    <%= render "components/O_ArticleCard", card: @arbat["threatened"], petition_link: true %>
+  </div>
+</article>

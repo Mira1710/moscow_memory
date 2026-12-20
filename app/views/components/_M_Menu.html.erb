@@ -1,0 +1,51 @@
+<div class="home-page site-navigation" data-controller="homepage" data-action="turbo:before-cache@document->homepage#beforeCache">
+<aside class="M_Menu home-rail" aria-label="Навигация">
+  <%= link_to root_path, class: "A_Logo home-logo", aria: { label: "Москведение — главная" } do %>
+    <%= image_tag "M_Menu.svg", alt: "Москведение", width: 100, height: 100 %>
+  <% end %>
+  <span class="home-coordinate home-coordinate--north">55°45′ N</span>
+  <div class="home-rail-line" aria-hidden="true"></div>
+  <button class="A_BurgerMenu home-menu-button" type="button" aria-label="Открыть меню" aria-controls="home-navigation" aria-expanded="false" data-homepage-target="menuButton" data-action="homepage#openMenu">
+    <span></span><span></span><span></span>
+  </button>
+  <span class="home-coordinate home-coordinate--east">37°37′ E</span>
+</aside>
+
+<dialog id="home-navigation" class="home-menu" aria-label="Меню Москведения" data-homepage-target="menu" data-action="close->homepage#menuClosed">
+  <div class="home-menu-rail">
+    <%= link_to root_path, class: "A_Logo home-logo", aria: { label: "Москведение — главная" } do %>
+      <%= image_tag "M_Menu.svg", alt: "Москведение", width: 100, height: 100 %>
+    <% end %>
+    <span class="home-coordinate home-coordinate--north">55°45′ N</span>
+    <div class="home-rail-line" aria-hidden="true"></div>
+    <button class="A_BurgerMenu home-menu-button" type="button" aria-label="Закрыть меню" data-action="homepage#closeMenu" autofocus>
+      <span></span><span></span><span></span>
+    </button>
+    <span class="home-coordinate home-coordinate--east">37°37′ E</span>
+  </div>
+  <div class="home-menu-picture">
+    <% ["main-photo1.jpg", "main-photo2.jpg", "main-photo3.jpg", "main-photo4.jpg"].each_with_index do |image, index| %>
+      <%= image_tag image, alt: "", width: 620, height: 900,
+          class: ("is-active" if index == 0),
+          data: { homepage_target: "menuImage", preview: image } %>
+    <% end %>
+  </div>
+  <nav class="home-menu-links" aria-label="Основное меню">
+    <% [
+      ["Карта", memory_map_path, "main-photo1.jpg", 4],
+      ["Статьи", articles_path, "main-photo2.jpg", 4],
+      ["О нас", about_path, "main-photo3.jpg", 4],
+      ["Профиль", profile_path, "main-photo4.jpg", 3]
+    ].each do |label, destination, image, repeats| %>
+      <%= link_to destination,
+          class: ["A_MenuSection", "home-menu-link", ("is-active" if label == "Карта")],
+          aria: { label: label, current: ("page" if request.path == destination) },
+          data: { homepage_target: "menuLink", preview: image, action: "mouseenter->homepage#changePreview focus->homepage#changePreview" } do %>
+        <span class="home-menu-label" aria-hidden="true"><%= label %></span>
+        <span class="home-menu-repeat" aria-hidden="true"><% repeats.times do %><span><%= label %></span><% end %></span>
+      <% end %>
+    <% end %>
+  </nav>
+</dialog>
+
+</div>

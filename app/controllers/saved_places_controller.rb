@@ -3,11 +3,11 @@ class SavedPlacesController < ApplicationController
 
   def create
     current_user.saved_places.find_or_create_by!(place: Place.find(params[:place_id]))
-    redirect_to profile_path(anchor: "profile-favorites"), notice: "Статья добавлена в избранное.", status: :see_other
+    redirect_to profile_path(tab: "favorites"), notice: "Статья добавлена в избранное.", status: :see_other
   end
 
   def destroy
     current_user.saved_places.find(params[:id]).destroy!
-    redirect_to profile_path(anchor: "profile-favorites"), status: :see_other
+    redirect_to profile_path(tab: "favorites"), status: :see_other
   end
 end

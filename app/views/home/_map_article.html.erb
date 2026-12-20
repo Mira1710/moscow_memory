@@ -1,6 +1,11 @@
+<% if place.seed_key == "demo-zaryadye" || place.name.downcase.include?("сухарева башня") %>
+  <%= render "source_place_article", place: place, key: (place.seed_key == "demo-zaryadye" ? "zaryadye" : "sukharev") %>
+<% else %>
 <% settings = map_place_settings(place) %>
 <div class="article-cover">
-  <% if place.image.present? %><%= image_tag place.image.url, class: "place-image", alt: place.name %><% end %>
+  <% if place.image.present? %>
+    <%= image_tag place.image.url, class: "place-image", alt: place.name %>
+  <% end %>
 </div>
 <h2 tabindex="-1"><%= place.name %></h2>
 <dl class="article-facts">
@@ -18,8 +23,14 @@
     <div class="period-content">
       <div class="article-photo-grid">
         <% photos = state.images %>
-        <% if photos.any? %><% photos.each do |photo| %><%= image_tag photo.url, alt: "#{place.name}: #{state.title}", loading: "lazy" %><% end %>
-        <% else %><div class="article-photo-placeholder" aria-label="Место для фотографии"></div><div class="article-photo-placeholder" aria-label="Место для фотографии"></div><% end %>
+        <% if photos.any? %>
+          <% photos.each do |photo| %>
+            <%= image_tag photo.url, alt: "#{place.name}: #{state.title}", loading: "lazy" %>
+          <% end %>
+        <% else %>
+          <div class="article-photo-placeholder" aria-label="Место для фотографии"></div>
+          <div class="article-photo-placeholder" aria-label="Место для фотографии"></div>
+        <% end %>
       </div>
       <%= simple_format(state.description) %>
       <% [[:preserved, "Сохранившееся"], [:lost, "Утраченное"]].each do |key, label| %>
@@ -36,20 +47,34 @@
     </div>
   </details>
 <% end %>
-<% if place.historical_states.empty? %><p>Исторические периоды пока не добавлены.</p><% end %>
+
 <section class="article-archive">
   <h3 class="article-section-title">Архив</h3>
   <% { "photo_images" => "Фото", "map_images" => "Карты и планы", "object_images" => "Предметы" }.each do |folder, label| %>
     <h4><%= label %></h4>
     <% images = place.public_send(folder) %>
     <div class="article-photo-grid">
-      <% if images.any? %><% images.each do |photo| %><%= image_tag photo.url, alt: "#{place.name}: #{label}", loading: "lazy" %><% end %>
-      <% else %><div class="article-photo-placeholder" aria-label="Место для архивного материала"></div><div class="article-photo-placeholder" aria-label="Место для архивного материала"></div><% end %>
+      <% if images.any? %>
+        <% images.each do |photo| %>
+          <%= image_tag photo.url, alt: "#{place.name}: #{label}", loading: "lazy" %>
+        <% end %>
+      <% else %>
+        <div class="article-photo-placeholder" aria-label="Место для архивного материала"></div>
+        <div class="article-photo-placeholder" aria-label="Место для архивного материала"></div>
+      <% end %>
     </div>
   <% end %>
 </section>
 <details class="article-extra"><summary>Звуки</summary><p>Аудиоматериалы пока не добавлены.</p></details>
 <details class="article-extra"><summary>Источники</summary>
-  <% if (sources = place.sources).present? %><%= simple_format(sources) %><% else %><p>Источники пока не добавлены.</p><% end %>
+  <% if place.sources.present? %>
+    <%= simple_format(place.sources) %>
+  <% else %>
+    <p>Источники пока не добавлены.</p>
+  <% end %>
 </details>
-<% if admin_interface? %><%= link_to "Редактировать статью", edit_admin_place_path(place), class: "article-object-link" %><% end %>
+<% if admin_interface? %>
+  <%= link_to "Редактировать статью", edit_admin_place_path(place), class: "article-object-link" %>
+<% end %>
+
+<% end %>

@@ -66,17 +66,17 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
     assert_redirected_to admin_place_path(place)
     assert_equal 1, state.reload.preserved_images.size
     assert_equal 1, state.lost_images.size
-    get root_path
+    get memory_map_path
     assert_select "template[data-place-id='#{place.id}'] [data-period-section=preserved] img", 1
     assert_select "template[data-place-id='#{place.id}'] [data-period-section=lost] img", 1
     patch admin_place_path(place), params: { place: { historical_states_attributes: { "0" => { id: state.id, show_preserved: "0" } } } }
     assert_equal "Сохранился слой", state.reload.preserved_text
     assert_equal 1, state.preserved_images.size
-    get root_path
+    get memory_map_path
     assert_select "template[data-place-id='#{place.id}'] [data-period-section=preserved]", 0
     assert_select "template[data-place-id='#{place.id}'] [data-period-section=lost]", 1
     patch admin_place_path(place), params: { place: { historical_states_attributes: { "0" => { id: state.id, show_preserved: "1" } } } }
-    get root_path
+    get memory_map_path
     assert_select "template[data-place-id='#{place.id}'] [data-period-section=preserved] img", 1
   end
   test "admin navigation stays internal and public pages never show author controls" do

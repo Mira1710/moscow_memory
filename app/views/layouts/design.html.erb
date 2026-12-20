@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <title><%= content_for(:title) || "Москведение" %></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "main", "adaptive", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="home-page design-page <%= content_for(:body_class) %>" data-controller="homepage" data-action="turbo:before-cache@document->homepage#beforeCache">
+    <%= render "components/M_Menu" %>
+    <%= render "components/O_HeaderPage", title: (@page_title || "Москведение"), subtitle: @page_subtitle %>
+    <main class="design-content">
+      <% if notice %>
+        <p class="design-notice" role="status"><%= notice %></p>
+      <% end %>
+      <% if alert %>
+        <p class="design-errors" role="alert"><%= alert %></p>
+      <% end %>
+      <%= yield %>
+    </main>
+    <%= render "components/O_Footer", map_footer: false %>
+    <%= render "shared/privacy" %>
+  </body>
+</html>

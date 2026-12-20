@@ -1,0 +1,16 @@
+<div class="design-wizard-field">
+<p>Кратко обозначьте, о чём ваша инициатива.</p>
+<%= form.label :title, "Название инициативы" %><%= form.text_field :title, value: @draft.data["title"], maxlength: 150, required: true %>
+</div>
+<div class="design-wizard-field">
+<p>Одним-двумя предложениями объясните суть проблемы. Этот текст будет отображаться в карточке петиции.</p>
+<%= form.label :summary, "Краткое описание" %><%= form.text_area :summary, value: @draft.data["summary"], maxlength: 1000, required: true %>
+</div>
+<div class="design-wizard-field">
+<p>Расскажите о текущей ситуации, причинах угрозы и возможных последствиях.</p>
+<%= form.label :description, "Подробное описание проблемы" %><%= form.text_area :description, value: @draft.data["description"], maxlength: 5000, required: true %>
+</div>
+<div class="design-wizard-field">
+<p>Сформулируйте конкретные требования к ответственным организациям.</p>
+<%= form.label :requirements, "Чего вы хотите добиться?" %><%= form.text_area :requirements, value: @draft.data["requirements"], maxlength: 5000, required: true %>
+</div>

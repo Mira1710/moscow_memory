@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_003000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_010000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -21,6 +21,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_003000) do
     t.datetime "updated_at", null: false
     t.index "(true)", name: "index_admin_users_single_owner", unique: true
     t.index ["email"], name: "index_admin_users_on_email", unique: true
+  end
+
+  create_table "article_comments", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "subject", null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["subject", "created_at"], name: "index_article_comments_on_subject_and_created_at"
+    t.index ["user_id"], name: "index_article_comments_on_user_id"
   end
 
   create_table "historical_states", force: :cascade do |t|
@@ -58,6 +68,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_003000) do
     t.datetime "signed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "user_id"
+    t.index ["user_id"], name: "index_mini_app_journals_on_user_id", unique: true
     t.index ["visitor_token"], name: "index_mini_app_journals_on_visitor_token", unique: true
   end
 
@@ -98,6 +110,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_003000) do
     t.index ["mini_app_petition_id"], name: "index_mini_app_signatures_on_mini_app_petition_id"
   end
 
+  create_table "petition_drafts", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.jsonb "data", default: {}, null: false
+    t.jsonb "files", default: [], null: false
+    t.integer "step", default: 1, null: false
+    t.datetime "submitted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_petition_drafts_on_user_id"
+  end
+
   create_table "places", force: :cascade do |t|
     t.string "name"
     t.text "description"
@@ -119,6 +142,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_003000) do
     t.jsonb "object_images", default: [], null: false
     t.string "seed_key"
     t.string "article_topic"
+    t.string "administrative_area"
+    t.string "district"
     t.index ["article_topic"], name: "index_places_on_article_topic"
     t.index ["seed_key"], name: "index_places_on_seed_key", unique: true
   end
@@ -167,12 +192,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_003000) do
     t.index ["username"], name: "index_users_on_username", unique: true
   end
 
+  add_foreign_key "article_comments", "users"
   add_foreign_key "historical_states", "places"
+  add_foreign_key "mini_app_journals", "users"
   add_foreign_key "mini_app_observations", "mini_app_journals"
   add_foreign_key "mini_app_petitions", "mini_app_journals"
   add_foreign_key "mini_app_petitions", "places"
   add_foreign_key "mini_app_signatures", "mini_app_journals"
   add_foreign_key "mini_app_signatures", "mini_app_petitions"
+  add_foreign_key "petition_drafts", "users"
   add_foreign_key "profile_submissions", "users"
   add_foreign_key "saved_places", "places"
   add_foreign_key "saved_places", "users"

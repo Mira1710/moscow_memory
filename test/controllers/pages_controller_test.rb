@@ -6,8 +6,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
       get path
       assert_response :success
       assert_select "h1", 1
-      assert_select "nav a[aria-current=page][href='#{path}']", 1
-      assert_select "nav a", 6
+      assert_select "nav a[aria-current=page][href='#{path}']", minimum: 1
+      assert_select ".M_Menu", 1
+      assert_select ".O_HeaderPage", 1
       assert_select '[data-controller="memory-map"]', 0
     end
   end
@@ -22,8 +23,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     place.update!(article_topic: "sokolniki")
     get articles_path(topic: "sokolniki")
     assert_response :success
-    assert_select ".article-topic-section", 3
-    assert_select ".article-topic-card", 9
+    assert_select ".O_Search", 1
     assert_select "#article-results", 1
     assert_select ".article-index a[href='#{place_path(place)}']", 1
     assert_select ".article-index a[href='#{place_path(places(:two))}']", 0

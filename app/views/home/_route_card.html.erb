@@ -1,0 +1,7 @@
+<button type="button" class="M_Card place-link atlas-card" data-memory-map-target="card"
+        data-place-id="route-city-layers" data-name="<%= MiniAppRoute::TITLE %>"
+        data-action="memory-map#open" aria-controls="memory-article" aria-expanded="false">
+  <% if @route_stops.first&.dig(:place)&.image.present? %><%= image_tag @route_stops.first[:place].image.url, alt: "", class: "atlas-card-image" %>
+  <% else %><span class="atlas-card-image atlas-card-placeholder" aria-hidden="true"></span><% end %>
+  <span class="atlas-card-copy"><span class="atlas-card-title"><%= MiniAppRoute::TITLE %></span><span class="atlas-card-description">От Зарядья до Шаболовки. <%= @route_stops.size %> остановки с историями мест.</span></span>
+</button>

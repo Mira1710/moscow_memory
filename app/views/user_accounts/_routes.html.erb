@@ -1,0 +1,15 @@
+<section class="design-profile-section">
+  <div class="design-section-heading"><h2>Созданные маршруты</h2><%= link_to "Создать маршрут →", new_profile_submission_path(kind: "route"), class: "A_Button home-button" %></div>
+  <div class="design-grid">
+    <% @submissions.select { |item| item.kind == "route" }.each do |item| %>
+      <%= render "components/M_Card", destination: profile_path(tab: "routes"), title: item.title, description: item.description, image: design_card_image(item), tag: ProfileSubmission::STATUSES[item.status] %>
+    <% end %>
+  </div>
+  <% if @submissions.none? { |item| item.kind == "route" } %>
+    <p class="design-empty">Ваш первый маршрут может начаться с любимого двора.</p>
+  <% end %>
+</section>
+<section class="design-profile-section">
+  <h2>Прогулки по Москве</h2>
+  <%= render "components/M_Card", destination: memory_map_path(mode: "routes", item: "route-city-layers"), title: MiniAppRoute::TITLE, description: "От Зарядья до Шаболовки. Четыре остановки с историями мест.", tag: (@completed_routes.positive? ? "Пройден" : "Исследуйте город") %>
+</section>

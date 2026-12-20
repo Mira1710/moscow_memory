@@ -1,0 +1,12 @@
+<dialog class="petition-done" data-petition-target="dialog" aria-labelledby="petition-done-title" data-action="keydown.esc->petition#close">
+  <div class="petition-done-cover">
+    <%= image_tag "fon podpiski.png", alt: "", aria: { hidden: true } %>
+    <button class="A_Button petition-done-close" type="button" aria-label="Закрыть" data-action="petition#close">×</button>
+  </div>
+  <div class="petition-done-copy">
+    <h2 id="petition-done-title">Спасибо за поддержку!</h2>
+    <p>Ваша подпись добавлена к петиции.</p>
+    <p>Следить за инициативами, которые вы поддержали, можно в личном кабинете.</p>
+    <%= link_to "К моим петициям →", profile_path(tab: "petitions"), class: "A_Button design-primary" %>
+  </div>
+</dialog>

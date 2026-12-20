@@ -1,0 +1,33 @@
+<% if local_assigns[:source_route] %>
+  <% detail = design_detail("route") %>
+  <article class="M_WalkArticle source-route-article">
+    <div class="source-article-cover"><%= render "components/M_Photo", photo: detail["hero"], label: "Переулки Замоскворечья" %></div>
+    <header class="source-route-heading"><h2>Переулки Замоскворечья</h2><p>2 км<br>1 ч 30 мин<br>5 остановок</p></header>
+    <p>Замоскворечье — район старых купеческих владений, ремесленных слобод и небольших переулков. Маршрут проходит мимо храмов XVII–XVIII веков, исторических усадеб и домов, в которых сохранился масштаб дореволюционной Москвы. По пути можно увидеть, как за главными улицами скрывается более камерная городская среда с внутренними дворами и старой застройкой.</p>
+    <% detail["stops"].each do |stop| %>
+      <section class="source-route-stop"><%= render "shared/article_body", blocks: stop["blocks"] %></section>
+    <% end %>
+    <%= render "components/M_Comment", subject: "route-zamoskvorechye" %>
+  </article>
+<% else %>
+<article class="M_WalkArticle design-route-article">
+  <h2><%= MiniAppRoute::TITLE %></h2>
+  <p>Откройте разные эпохи Москвы: от старого Зарядья до архитектуры авангарда. Переходите между остановками и сравнивайте историю с современным обликом города.</p>
+  <p class="design-route-meta"><span><%= @route_stops.size %> остановки</span><span>В своём темпе</span><span>Пешком и на транспорте</span></p>
+  <nav class="design-route-stops" aria-label="Остановки маршрута">
+    <% @route_stops.each_with_index do |stop, index| %><a href="#route-stop-<%= stop[:key] %>"><span><%= index + 1 %></span><%= stop[:name] %></a><% end %>
+  </nav>
+  <% @route_stops.each_with_index do |stop, index| %>
+    <section id="route-stop-<%= stop[:key] %>" class="design-route-stop">
+      <h3><%= format("%02d", index + 1) %>. <%= stop[:name] %></h3>
+      <% if stop[:place].image.present? %>
+        <%= image_tag stop[:place].image.url, alt: stop[:name], class: "design-petition-image" %>
+      <% end %>
+      <p><%= stop[:address] %></p><%= simple_format(stop[:history]) %>
+      <p><b>Заметьте на месте</b></p><p><%= stop[:task] %></p>
+      <%= link_to "Открыть историю места →", place_path(stop[:place]), class: "A_Button home-button" %>
+    </section>
+  <% end %>
+</article>
+
+<% end %>

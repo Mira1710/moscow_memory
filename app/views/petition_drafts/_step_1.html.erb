@@ -1,0 +1,12 @@
+<p>Укажите адрес места, для сохранения которого хотите создать инициативу.</p>
+<%= form.label :address, "Адрес объекта" %>
+<%= form.text_field :address, value: @draft.data["address"], maxlength: 200, required: true, placeholder: "Москва, улица, номер дома" %>
+<p>Или укажите место на карте, если оно есть в архиве Москведения:</p>
+<%= form.select :place_id, options_from_collection_for_select(Place.order(:name), :id, :name, @draft.data["place_id"]), include_blank: "Выберите место" %>
+<div class="design-wizard-map"><%= link_to memory_map_path, target: "_blank", rel: "noopener" do %><%= image_tag "left2.png", alt: "Открыть интерактивную карту Москвы" %><% end %></div>
+<h2 class="design-wizard-problem-title">1.1 Укажите характер проблемы</h2>
+<p>Выберите основной тип угрозы:</p>
+<% ["Снос или перестройка", "Разрушение из-за заброшенности", "Утрата исторических элементов", "Другое"].each do |threat| %>
+  <label class="design-choice"><%= form.radio_button :threat, threat, checked: @draft.data["threat"] == threat %><span><%= threat %></span></label>
+<% end %>
+<%= form.label :problem, "Опишите проблему" %><%= form.text_area :problem, value: @draft.data["problem"], maxlength: 5000 %>

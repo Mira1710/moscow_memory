@@ -1,0 +1,10 @@
+<section class="S_Timeline interval" aria-label="Шаг временной шкалы">
+  <button class="panel-toggle" type="button" data-action="memory-map#togglePanel" aria-expanded="true" aria-controls="memory-interval-options">Интервал <span aria-hidden="true">×</span></button>
+  <div id="memory-interval-options">
+    <div class="interval-buttons">
+      <% [50, 10, 1].each do |step| %>
+        <button class="A_StrokeTag" type="button" data-action="memory-map#setStep" data-step="<%= step %>" aria-pressed="<%= step == 10 %>"><%= step %> <%= step == 1 ? "год" : "лет" %></button>
+      <% end %>
+    </div>
+  </div>
+</section>

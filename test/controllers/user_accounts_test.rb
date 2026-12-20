@@ -13,7 +13,7 @@ class UserAccountsTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_response :success
     assert_select "h1", "Женя"
-    assert_select ".profile-columns", 1
+    assert_select ".design-profile-main", 1
     get admin_places_path
     assert_redirected_to admin_login_path
     delete user_logout_path
@@ -39,10 +39,10 @@ class UserAccountsTest < ActionDispatch::IntegrationTest
     submission = user.profile_submissions.last
     assert_equal "pending", submission.status
     assert_equal user.id, submission.user_id
-    assert_no_difference("SavedPlace.count") { post "/saved_places", params: { place_id: places(:one).id } }
-    assert_response :not_found
-    assert_no_difference("SavedRoute.count") { post "/saved_routes", params: { route_key: "fire-1812.jpg" } }
-    assert_response :not_found
+    assert_difference("SavedPlace.count", 1) { post "/saved_places", params: { place_id: places(:one).id } }
+    assert_redirected_to profile_path(tab: "favorites")
+    assert_difference("SavedRoute.count", 1) { post "/saved_routes", params: { route_key: "fire-1812.jpg" } }
+    assert_redirected_to profile_path(tab: "favorites")
     get admin_profile_submissions_path
     assert_redirected_to admin_login_path
     delete user_logout_path

@@ -4,6 +4,8 @@
 <% if admin_interface? %>
   <div class="admin-toolbar"><%= link_to "+ Добавить место и статью", new_admin_place_path, class: "editor-add-link" %></div>
 <% end %>
-<% if notice.present? %><p role="status"><%= notice %></p><% end %>
+<% if notice.present? %>
+  <p role="status"><%= notice %></p>
+<% end %>
 <div class="editor-place-list"><% @places.each do |place| %><article><h2><%= link_to place.name, (controller_path.start_with?("admin/") ? admin_place_path(place) : place_path(place)) %></h2><p><%= place.address %></p><p><%= place.historical_states.size %> исторических периодов</p><% if admin_interface? %><%= link_to "Редактировать статью", edit_admin_place_path(place) %><% end %></article><% end %></div>
 </div>

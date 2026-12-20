@@ -1,0 +1,9 @@
+<% content_for :title, "#{@place.name} — Москведение" %>
+<nav class="design-breadcrumbs"><%= link_to "Все статьи", articles_path %><%= link_to "Открыть на карте →", memory_map_path(place_id: @place.id) %></nav>
+<article class="design-place-body"><%= render "home/map_article", place: @place %></article>
+
+<% if current_user %>
+  <%= button_to "Сохранить в избранное", saved_places_path(place_id: @place.id), class: "A_Button design-primary" %>
+<% else %>
+  <%= link_to "Войдите, чтобы сохранить место", user_login_path, class: "A_Button home-button" %>
+<% end %>

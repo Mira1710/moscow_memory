@@ -13,6 +13,16 @@
     <div class="editor-field"><%= form.label :article_topic, "Тема в каталоге статей" %><%= form.select :article_topic, Place::ARTICLE_TOPICS.map { |key, label| [label, key] }, include_blank: "Без темы — только в общем списке" %></div>
     <div class="editor-field"><%= form.label :address, "Адрес" %><%= form.text_field :address %></div>
     <div class="editor-columns">
+      <div class="editor-field">
+        <%= form.label :administrative_area, "Округ" %>
+        <%= form.text_field :administrative_area, maxlength: 100, placeholder: "Например, ЦАО" %>
+      </div>
+      <div class="editor-field">
+        <%= form.label :district, "Район" %>
+        <%= form.text_field :district, maxlength: 100, placeholder: "Например, Арбат" %>
+      </div>
+    </div>
+    <div class="editor-columns">
       <div class="editor-field"><%= form.label :latitude, "Широта" %><%= form.number_field :latitude, step: :any, min: -90, max: 90 %></div>
       <div class="editor-field"><%= form.label :longitude, "Долгота" %><%= form.number_field :longitude, step: :any, min: -180, max: 180 %></div>
       <div class="editor-field"><%= form.label :year_from, "Место существует с года" %><%= form.number_field :year_from %></div>
@@ -21,7 +31,9 @@
     <div class="editor-field"><%= form.label :description, "Основной текст статьи" %><%= form.text_area :description, rows: 12 %></div>
     <div class="editor-field">
       <%= form.label :image, "Обложка статьи" %><%= form.hidden_field :image_cache %>
-      <% if place.image.present? %><%= image_tag place.image.url, class: "editor-cover", alt: place.name %><label><%= form.check_box :remove_image %> Удалить обложку</label><% end %>
+      <% if place.image.present? %>
+        <%= image_tag place.image.url, class: "editor-cover", alt: place.name %><label><%= form.check_box :remove_image %> Удалить обложку</label>
+      <% end %>
       <%= form.file_field :image, accept: "image/jpeg,image/png,image/webp,image/gif" %>
     </div>
   </fieldset>

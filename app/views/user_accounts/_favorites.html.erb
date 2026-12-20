@@ -1,0 +1,25 @@
+<section class="design-profile-section">
+  <h2>Места и статьи</h2>
+  <div class="M_CardsRow design-grid design-grid--three">
+    <% @favorites.each do |place| %>
+      <div>
+        <%= render "components/M_Card", destination: place_path(place), title: place.name, description: design_card_description(place), image: design_card_image(place) %>
+        <%= button_to "Убрать из избранного", saved_place_path(current_user.saved_places.find_by!(place: place)), method: :delete, class: "design-text-button" %>
+      </div>
+    <% end %>
+  </div>
+  <% if @favorites.empty? %>
+    <p class="design-empty">Вы пока не сохранили ни одного места.</p><%= link_to "Открыть карту →", memory_map_path, class: "A_Button home-button" %>
+  <% end %>
+</section>
+<section class="design-profile-section">
+  <h2>Маршруты</h2>
+  <div class="design-grid">
+    <% current_user.saved_routes.each do |saved_route| %>
+      <%= render "components/M_Card", destination: memory_map_path(mode: "routes"), title: saved_route.card["title"], description: "Сохранённый маршрут" %>
+    <% end %>
+  </div>
+  <% if current_user.saved_routes.empty? %>
+    <p class="design-empty">Сохранённых маршрутов пока нет.</p>
+  <% end %>
+</section>

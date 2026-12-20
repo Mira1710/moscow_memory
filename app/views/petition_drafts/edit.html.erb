@@ -1,0 +1,23 @@
+<% content_for :body_class, "design-wizard-page design-wizard-page--#{@step}" %>
+<% labels = ["Объект и проблема", "Содержание инициативы", "Подтверждение инициативы", "Связь с инициатором"] %>
+<% headings = ["Объект", "Заполните необходимые поля", "Добавьте материалы", "Информация об инициаторе"] %>
+<div class="design-wizard-step"><p><%= labels[@step - 1] %></p><p>Шаг <%= @step %> из 4</p></div>
+<h1 class="design-wizard-title"><%= @step %>. <%= headings[@step - 1] %></h1>
+<% if @messages.present? %>
+  <div class="design-errors" role="alert">
+    <% @messages.each do |message| %>
+      <p><%= message %></p>
+    <% end %>
+  </div>
+<% end %>
+<%= form_with model: @draft, class: "design-form design-wizard", data: { controller: "materials" } do |form| %>
+  <%= hidden_field_tag :step, @step %>
+  <%= render "step_#{@step}", form: form %>
+  <div class="design-wizard-actions">
+    <% if @step > 1 %>
+      <%= link_to "← Назад", edit_petition_draft_path(@draft, step: @step - 1), class: "A_Button home-button" %>
+    <% end %>
+    <button class="A_Button home-button" type="submit" name="intent" value="draft" formnovalidate>Сохранить в черновик</button>
+    <button class="A_Button design-primary" type="submit" name="intent" value="<%= @step == 4 ? "submit" : "next" %>"><%= @step == 4 ? "Отправить на модерацию" : "Продолжить →" %></button>
+  </div>
+<% end %>

@@ -1,0 +1,28 @@
+<header class="O_HeaderPage atlas-header">
+  <%= link_to root_path, class: "atlas-logo", aria: { label: "Москведение — главная" } do %>
+    <%= image_tag "M_Menu.svg", alt: "Москведение", width: 100, height: 100 %>
+  <% end %>
+  <div class="atlas-topbar">
+    <% if local_assigns[:title] %>
+      <nav class="atlas-tabs design-section-tabs" aria-label="Текущий раздел">
+        <% destination = { "Статьи" => articles_path, "Маршруты" => walking_routes_path, "О нас" => about_path, "Профиль" => profile_path, "Форум" => forum_path }.fetch(title, root_path) %>
+        <%= link_to title, destination, class: "atlas-brand", aria: { current: ("page" if request.path == destination) } %>
+        <% if local_assigns[:subtitle].present? %>
+          <span class="Q_Arrow design-header-arrow" aria-hidden="true">
+            <%= image_tag "Q_Arrow-header.svg", alt: "", width: 23.729424, height: 16.380001 %>
+          </span>
+          <span class="design-header-subtitle"><%= subtitle %></span>
+        <% end %>
+      </nav>
+    <% else %>
+    <nav class="atlas-tabs" aria-label="Разделы карты">
+      <%= link_to "Карта", memory_map_path, class: "atlas-brand" %>
+      <%= link_to "История", memory_map_path, class: ["A_Section", "atlas-tab", ("is-active" if @mode == "history")], aria: { current: ("page" if @mode == "history") } %>
+      <%= link_to "Под угрозой", memory_map_path(mode: "threatened"), class: ["A_Section", "atlas-tab", ("is-active" if @mode == "threatened")], aria: { current: ("page" if @mode == "threatened") } %>
+      <%= link_to "Маршруты", memory_map_path(mode: "routes"), class: ["A_Section", "atlas-tab", ("is-active" if @mode == "routes")] %>
+    </nav>
+    <% end %>
+    <%= render "components/O_Search", map_search: !local_assigns[:title] %>
+    <%= render "components/A_Profile" %>
+  </div>
+</header>

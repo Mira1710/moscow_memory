@@ -3,8 +3,15 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = ["email", "consent", "button", "status", "dialog"]
 
-  connect() { this.pending = false; this.validate() }
-  disconnect() { this.request?.abort(); if (this.dialogTarget.open) this.dialogTarget.close() }
+  connect() {
+    this.pending = false
+    this.validate()
+  }
+
+  disconnect() {
+    this.request?.abort()
+    if (this.dialogTarget.open) this.dialogTarget.close()
+  }
 
   validate() {
     this.buttonTarget.disabled = this.pending || !(this.emailTarget.validity.valid && this.consentTarget.checked)
@@ -40,5 +47,8 @@ export default class extends Controller {
     }
   }
 
-  close() { this.dialogTarget.close(); this.emailTarget.focus({ preventScroll: true }) }
+  close() {
+    this.dialogTarget.close()
+    this.emailTarget.focus({ preventScroll: true })
+  }
 }

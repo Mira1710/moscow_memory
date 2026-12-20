@@ -1,0 +1,9 @@
+<% detail = design_detail(key) %>
+<article class="source-place-article">
+  <div class="source-article-cover"><%= render "components/M_Photo", photo: detail["hero"], label: place.name %></div>
+  <%= render "shared/article_body", blocks: detail["intro"] %>
+  <h3>Исторические периоды</h3>
+  <% detail["periods"].each do |period| %><%= render "components/O_ArticlePeriod", period: period %><% end %>
+  <% if place.sources.present? %><section><h3>Источники</h3><%= simple_format(place.sources) %></section><% end %>
+  <%= render "components/M_Comment", subject: "place-#{place.id}" %>
+</article>

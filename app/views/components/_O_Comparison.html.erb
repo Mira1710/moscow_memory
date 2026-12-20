@@ -1,0 +1,12 @@
+<div class="O_Comparison home-comparison <%= local_assigns[:variant] %>" data-controller="comparison" aria-label="<%= local_assigns[:description] || "Сравнение современного здания и планируемого проекта" %>">
+  <div class="comparison-photo comparison-photo--before">
+    <%= image_tag (local_assigns[:before_image] || "comparison-khitrovka-current.png"), alt: (local_assigns[:before_label] || "Современный вид здания на Хитровке") %>
+  </div>
+  <div class="comparison-photo comparison-photo--after">
+    <%= image_tag (local_assigns[:after_image] || "comparison-khitrovka-project.png"), alt: (local_assigns[:after_label] || "Планируемый проект здания на Хитровке") %>
+  </div>
+  <span class="home-comparison-before"><%= local_assigns[:before_label] || "Сейчас" %></span>
+  <span class="home-comparison-after"><%= local_assigns[:after_label] || "Планируемый проект" %></span>
+  <div class="home-comparison-divider" aria-hidden="true"><span>← →</span></div>
+  <input class="comparison-range" type="range" min="10" max="90" value="50" aria-label="Положение разделителя сравнения" data-action="input->comparison#move">
+</div>

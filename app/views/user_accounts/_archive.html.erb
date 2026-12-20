@@ -1,0 +1,11 @@
+<section class="design-profile-section">
+  <div class="design-section-heading"><h2>Мой вклад в архив</h2><%= link_to "Загрузить →", new_profile_submission_path(kind: "photo"), class: "A_Button home-button" %></div>
+  <div class="design-grid design-grid--three">
+    <% @submissions.select { |item| %w[photo map sound].include?(item.kind) }.each do |item| %>
+      <%= render "components/M_Card", destination: profile_path(tab: "archive"), title: item.title, description: item.description, image: design_card_image(item), tag: ProfileSubmission::STATUSES[item.status] %>
+    <% end %>
+  </div>
+  <% if @submissions.none? { |item| %w[photo map sound].include?(item.kind) } %>
+    <p class="design-empty">Вы пока не добавили материалы в архив.</p>
+  <% end %>
+</section>

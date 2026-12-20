@@ -1,0 +1,10 @@
+<details class="M_List atlas-filter" data-filter="<%= target %>" data-label="<%= label %>" data-action="toggle->memory-map#toggleFilter">
+  <summary><span class="atlas-filter-label"><%= label %></span><span class="atlas-filter-arrow" aria-hidden="true">⌄</span></summary>
+  <input type="hidden" value="" data-memory-map-target="<%= target %>">
+  <div class="atlas-filter-options" role="group" aria-label="<%= label == 'Округ' ? 'Округа Москвы' : 'Районы Москвы' %>">
+    <button type="button" class="A_VarSort" value="" data-action="memory-map#selectFilter"><%= label == "Округ" ? "Все округа" : "Все районы" %></button>
+    <% options.each do |option| %>
+      <button type="button" class="A_VarSort" value="<%= option %>" data-area="<%= @district_areas[option] if target == 'district' %>" data-action="memory-map#selectFilter"><%= option %></button>
+    <% end %>
+  </div>
+</details>
