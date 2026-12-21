@@ -1,11 +1,11 @@
 <% if local_assigns[:source_route] %>
-  <% detail = design_detail("route") %>
+  <% detail = content_detail("route") %>
   <article class="M_WalkArticle source-route-article">
-    <div class="source-article-cover"><%= render "components/M_Photo", photo: detail["hero"], label: "Переулки Замоскворечья" %></div>
+    <div class="source-article-cover"><%= render "components/M_Photo", image: detail.detail_hero_asset, label: "Переулки Замоскворечья" %></div>
     <header class="source-route-heading"><h2>Переулки Замоскворечья</h2><p>2 км<br>1 ч 30 мин<br>5 остановок</p></header>
     <p>Замоскворечье — район старых купеческих владений, ремесленных слобод и небольших переулков. Маршрут проходит мимо храмов XVII–XVIII веков, исторических усадеб и домов, в которых сохранился масштаб дореволюционной Москвы. По пути можно увидеть, как за главными улицами скрывается более камерная городская среда с внутренними дворами и старой застройкой.</p>
-    <% detail["stops"].each do |stop| %>
-      <section class="source-route-stop"><%= render "shared/article_body", blocks: stop["blocks"] %></section>
+    <% detail.route_stops.each do |stop| %>
+      <section class="source-route-stop"><%= render "shared/article_body", blocks: stop.content_blocks %></section>
     <% end %>
     <%= render "components/M_Comment", subject: "route-zamoskvorechye" %>
   </article>

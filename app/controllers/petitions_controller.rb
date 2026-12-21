@@ -16,7 +16,7 @@ class PetitionsController < ApplicationController
     petition = MiniAppPetition.find(params[:id])
     journal = sign_petition(petition)
     session[:mini_app_token] = journal.visitor_token
-    support_response(petition, memory_map_path(mode: "threatened", item: "petition-#{petition.id}", view: params[:view]))
+    support_response(petition, memory_map_path(mode: "threatened", item: petition.map_key, view: params[:view]))
   end
 
   private

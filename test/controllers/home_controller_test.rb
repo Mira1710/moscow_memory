@@ -15,7 +15,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select ".atlas-map-column .map", 1
     assert_select ".home-rail", 1
     assert_select "#home-navigation nav a", 4
-    assert_select ".atlas-card", Place.count + 6
+    assert_select ".atlas-card", Place.map_entries.count
     assert_select ".atlas-search input[name=q]", 1
     assert_select "script", { text: /L.map/, count: 0 }
   end
@@ -64,9 +64,8 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select '.atlas-filter[data-filter="area"] button', 13
     assert_select '.atlas-filter[data-filter="district"] button[value="Арбат"][data-area="ЦАО"]'
     assert_select '.atlas-filter[data-filter="district"] button', 133
-    assert_select '.atlas-tools select', 0
+    assert_select ".atlas-tools select", 0
     assert_select 'template[data-area="ЦАО"][data-district="Арбат"]'
     assert_select '.atlas-search input[value="дом"]'
   end
-
 end

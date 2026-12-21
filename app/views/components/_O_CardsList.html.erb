@@ -1,11 +1,5 @@
 <div class="O_CardsList atlas-cards" data-memory-map-target="list">
-  <% @source_cards.each do |card| %>
-    <button type="button" class="M_Card atlas-card" data-memory-map-target="card" data-place-id="source-<%= card['slug'] %>" data-name="<%= card['title'] %>" data-action="memory-map#open" aria-controls="memory-article" aria-expanded="false">
-      <%= render "components/M_Photo", photo: card["image"], label: card["title"] %>
-      <span class="atlas-card-copy"><span class="atlas-card-title"><%= card["title"] %></span><span class="atlas-card-description"><%= card["description"] %></span></span>
-    </button>
-  <% end %>
-  <% places.reject { |place| place.seed_key.present? }.each do |place| %>
+  <% places.each do |place| %>
     <%= render "components/M_Card", place: place %>
   <% end %>
 </div>

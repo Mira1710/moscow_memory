@@ -2,50 +2,50 @@
 <h1 class="home-visually-hidden">Статьи</h1>
 <% content_for :body_class, "design-catalogue-page" %>
 <% if @article_group %>
-  <nav class="design-breadcrumbs" aria-label="Раздел статей"><%= link_to @article_section.fetch("title"), articles_path(section: @article_section.fetch("id")) %></nav>
-  <%= render "components/O_ArticleHeader", title: @article_group[:intro].fetch("title") %>
+  <nav class="design-breadcrumbs" aria-label="Раздел статей"><%= link_to @article_section.title, articles_path(section: @article_section.key.delete_prefix("catalogue-")) %></nav>
+  <%= render "components/O_ArticleHeader", title: @article_group.intro_card.title %>
   <div class="design-grid design-grid--three">
-    <% @article_group[:cards].each do |card| %>
-      <%= render "components/M_Card", figma_card: card %>
+    <% @article_group.cards.each do |card| %>
+      <%= render "components/M_Card", content_card: card %>
     <% end %>
   </div>
 <% elsif @article_section %>
   <div class="source-catalogue">
     <% @catalogue_sections.each do |section| %>
-      <% intro = section[:intro] %>
-      <% featured = intro["height"] > 216 %>
+      <% intro = section.intro_card %>
+      <% featured = intro.featured? %>
       <section class="O_CardsList source-catalogue-section">
         <div class="source-catalogue-intro <%= 'source-catalogue-intro--featured' if featured %>">
           <article class="M_Card source-catalogue-feature">
-            <%= render "components/M_Photo", photo: intro["image"], label: intro["title"] %>
+            <%= render "components/M_Photo", image: intro.image_asset, label: intro.title %>
             <div class="source-catalogue-feature-copy">
-              <h2><%= intro["title"] %></h2>
-              <% if intro["description"].present? %>
-                <p><%= intro["description"] %></p>
+              <h2><%= intro.title %></h2>
+              <% if intro.description.present? %>
+                <p><%= intro.description %></p>
               <% end %>
               <% if featured %>
-                <%= link_to "Читать полностью →", design_card_destination(intro), class: "A_Button home-button source-catalogue-read" %>
+                <%= link_to "Читать полностью →", content_card_destination(intro), class: "A_Button home-button source-catalogue-read" %>
               <% end %>
             </div>
           </article>
         </div>
         <div class="source-catalogue-cards">
-          <% section[:cards].each do |card| %>
-            <%= render "components/M_Card", figma_card: card %>
+          <% section.cards.each do |card| %>
+            <%= render "components/M_Card", content_card: card %>
           <% end %>
         </div>
         <details class="source-catalogue-more">
-          <summary class="A_Button home-button <%= 'source-catalogue-expand' if featured %>" aria-label="Статьи: <%= intro['title'] %>">
+          <summary class="A_Button home-button <%= 'source-catalogue-expand' if featured %>" aria-label="Статьи: <%= intro.title %>">
             <% if featured %>
               <span class="source-catalogue-plus" aria-hidden="true">+</span>
             <% else %>
-              <span>Статьи: <%= section[:cards].size %></span>
+              <span>Статьи: <%= section.cards.size %></span>
               <span class="source-catalogue-chevron" aria-hidden="true">⌄</span>
             <% end %>
           </summary>
-          <ul class="source-catalogue-links" aria-label="Статьи: <%= intro['title'] %>">
-            <% section[:cards].each do |card| %>
-              <li><%= link_to card.fetch("title"), design_card_destination(card) %></li>
+          <ul class="source-catalogue-links" aria-label="Статьи: <%= intro.title %>">
+            <% section.cards.each do |card| %>
+              <li><%= link_to card.title, content_card_destination(card) %></li>
             <% end %>
           </ul>
         </details>
@@ -59,7 +59,7 @@
     <div class="design-grid design-grid--three">
       <% @places.each do |place| %>
         <%= render "components/M_Card", destination: place_path(place), title: place.name,
-            description: design_card_description(place), image: design_card_image(place) %>
+            description: content_card_description(place), image: content_card_image(place) %>
       <% end %>
     </div>
     <% if @places.empty? %>
@@ -69,10 +69,10 @@
 <% else %>
   <div class="design-catalogue">
     <% @article_sections.each_with_index do |section, index| %>
-      <%= link_to articles_path(section: section.fetch("id")), class: "O_SectionPreview design-catalogue-row" do %>
+      <%= link_to articles_path(section: section.key.delete_prefix("catalogue-")), class: "O_SectionPreview design-catalogue-row" do %>
         <%= image_tag "articles-section-#{index + 1}.png", alt: "", class: "design-catalogue-image" %>
-        <span class="design-catalogue-copy"><span class="design-catalogue-title"><%= section.fetch("title") %><small><%= design_cards("статьи: #{section.fetch("title").downcase}").count { |card| card["x"] > 0 } %> статей</small></span>
-          <span><%= section.fetch("description") %></span>
+        <span class="design-catalogue-copy"><span class="design-catalogue-title"><%= section.title %><small><%= section.children.sum { |group| group.cards.size } %> статей</small></span>
+          <span><%= section.description %></span>
         </span>
       <% end %>
     <% end %>

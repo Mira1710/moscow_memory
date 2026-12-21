@@ -6,10 +6,10 @@
 </section>
 <% @route_sections.each do |section| %>
   <section class="O_SectionPreview design-topic-section">
-    <h2><%= section.fetch("title") %></h2><p><%= section.fetch("description") %></p>
+    <h2><%= section.title %></h2><p><%= section.description %></p>
     <div class="design-grid">
-      <% section.fetch("cards").each do |card| %>
-        <%= render "components/M_Card", destination: new_profile_submission_path(kind: "route"), title: card.fetch("title"), description: section.fetch("intro"), tag: "Предложить прогулку" %>
+      <% section.cards.each do |card| %>
+        <%= render "components/M_Card", destination: new_profile_submission_path(kind: "route"), title: card.title, description: section.intro, tag: "Предложить прогулку" %>
       <% end %>
     </div>
   </section>

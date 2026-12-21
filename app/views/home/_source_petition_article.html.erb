@@ -1,12 +1,12 @@
-<% detail = design_detail("petition") %>
+<% detail = content_detail("petition") %>
 <article class="source-petition-article">
-  <div class="source-article-cover"><%= render "components/M_Photo", photo: detail["hero"], label: "Дома на Волхонке" %></div>
-  <%= render "shared/article_body", blocks: detail["intro"].select { |block| block["y"] < 1844 } %>
+  <div class="source-article-cover"><%= render "components/M_Photo", image: detail.detail_hero_asset, label: "Дома на Волхонке" %></div>
+  <%= render "shared/article_body", blocks: detail.blocks_in("intro") %>
   <section class="source-petition-signing" data-controller="petition">
     <h2>Сбор подписей</h2>
-    <% petition = MiniAppPetition.find_by(title: "Сохранить исторические дома на Волхонке") %>
-    <div class="home-petition-statistics"><span class="home-petition-total"><span data-petition-target="count"><%= number_with_delimiter(8242 + (petition&.signatures&.count || 0), delimiter: " ") %></span> / 10 000</span><span>уже поддержали инициативу</span></div>
-    <progress class="home-petition-progress" data-petition-target="progress" value="<%= 8242 + (petition&.signatures&.count || 0) %>" max="10000"></progress>
+    <% petition = local_assigns[:petition] || MiniAppPetition.find_by!(seed_key: "site-doma-na-volkhonke") %>
+    <div class="home-petition-statistics"><span class="home-petition-total"><span data-petition-target="count"><%= number_with_delimiter(petition.demo_supporters_count + petition.signatures.count, delimiter: " ") %></span> / 10 000</span><span>уже поддержали инициативу</span></div>
+    <progress class="home-petition-progress" data-petition-target="progress" value="<%= petition.demo_supporters_count + petition.signatures.count %>" max="10000"></progress>
     <h3>Адресат петиции</h3><p>Правительство города Москвы</p>
     <h3>Подписать</h3>
     <% if current_user %>

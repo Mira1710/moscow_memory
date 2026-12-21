@@ -1,5 +1,16 @@
 class Place < ApplicationRecord
   include ArticleGalleries
+  belongs_to :article, optional: true
+  scope :map_entries, -> { where(map_visible: true).order(Arel.sql("map_position ASC NULLS LAST"), :name) }
+
+  def map_key
+    map_slug.present? ? "source-#{map_slug}" : id.to_s
+  end
+
+  def lost_on_map?
+    lost || category == "lost" || (year_to.present? && year_to < Date.current.year)
+  end
+
 
   ARTICLE_TOPICS = {
     "zamoskvorechye" => "Замоскворечье", "sokolniki" => "Сокольники", "basmanny" => "Басманный район",

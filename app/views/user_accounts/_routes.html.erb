@@ -2,7 +2,7 @@
   <div class="design-section-heading"><h2>Созданные маршруты</h2><%= link_to "Создать маршрут →", new_profile_submission_path(kind: "route"), class: "A_Button home-button" %></div>
   <div class="design-grid">
     <% @submissions.select { |item| item.kind == "route" }.each do |item| %>
-      <%= render "components/M_Card", destination: profile_path(tab: "routes"), title: item.title, description: item.description, image: design_card_image(item), tag: ProfileSubmission::STATUSES[item.status] %>
+      <%= render "components/M_Card", destination: profile_path(tab: "routes"), title: item.title, description: item.description, image: content_card_image(item), tag: ProfileSubmission::STATUSES[item.status] %>
     <% end %>
   </div>
   <% if @submissions.none? { |item| item.kind == "route" } %>

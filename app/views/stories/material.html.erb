@@ -1,10 +1,10 @@
-<% content_for :title, "#{@material['title']} — Москведение" %>
+<% content_for :title, "#{@material.title} — Москведение" %>
 <article class="source-material">
-  <div class="source-article-cover"><%= render "components/M_Photo", photo: @material["image"], label: @material["title"] %></div>
-  <header class="O_ArticleHeader"><h1><%= @material["title"] %></h1></header>
-  <% if @material["description"].present? %>
-    <%= simple_format(@material["description"]) %>
+  <div class="source-article-cover"><%= render "components/M_Photo", image: @material.hero_asset, label: @material.title %></div>
+  <header class="O_ArticleHeader"><h1><%= @material.title %></h1></header>
+  <% if @material.description.present? %>
+    <%= simple_format(@material.description) %>
   <% end %>
-  <%= link_to "Исследовать на карте →", memory_map_path(q: @material["title"]), class: "A_Button home-button" %>
+  <%= link_to "Исследовать на карте →", memory_map_path(q: @material.title), class: "A_Button home-button" %>
   <%= link_to "Все статьи →", articles_path, class: "A_Button home-button" %>
 </article>

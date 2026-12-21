@@ -1,10 +1,17 @@
-<% if place.seed_key == "demo-zaryadye" || place.name.downcase.include?("сухарева башня") %>
-  <%= render "source_place_article", place: place, key: (place.seed_key == "demo-zaryadye" ? "zaryadye" : "sukharev") %>
+<% if place.article&.detail_key.in?(%w[zaryadye sukharev]) %>
+  <%= render "source_place_article", place: place, key: place.article.detail_key %>
+<% elsif place.article %>
+  <article class="source-material">
+    <div class="source-article-cover"><%= render "components/M_Photo", image: content_card_image(place), label: place.name %></div>
+    <h2><%= place.name %></h2>
+    <%= simple_format(place.description) %>
+    <%= link_to "Открыть материал →", material_path(place.article.slug), class: "A_Button home-button" %>
+  </article>
 <% else %>
 <% settings = map_place_settings(place) %>
 <div class="article-cover">
-  <% if place.image.present? %>
-    <%= image_tag place.image.url, class: "place-image", alt: place.name %>
+  <% if content_card_image(place).present? %>
+    <%= image_tag content_card_image(place), class: "place-image", alt: place.name %>
   <% end %>
 </div>
 <h2 tabindex="-1"><%= place.name %></h2>

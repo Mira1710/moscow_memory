@@ -3,27 +3,16 @@ class PagesController < ApplicationController
 
   def routes
     @page_title = "Маршруты"
-    @route_sections = YAML.safe_load_file(Rails.root.join("config/walking_routes.yml")).fetch("sections")
+    @route_sections = ContentSection.where(kind: "walking_routes").includes(content_cards: :article).order(:position)
   end
 
   def articles
     @page_title = "Статьи"
-    @article_sections = YAML.safe_load_file(Rails.root.join("config/article_catalogue.yml")).fetch("sections")
-    @article_section = @article_sections.find { |section| section["id"] == params[:section] }
-    @page_subtitle = @article_section&.fetch("title")
-    @catalogue_sections = []
-    if @article_section
-      cards = helpers.design_cards("статьи: #{@article_section.fetch('title').downcase}")
-      introductions = cards.select { |card| card["x"] == 0 }
-      introductions.each_with_index do |intro, index|
-        next_intro = introductions[index + 1]
-        members = cards.select do |card|
-          card["x"] > 0 && card["y"] >= intro["y"] && (!next_intro || card["y"] < next_intro["y"])
-        end
-        @catalogue_sections << { intro: intro, cards: members }
-      end
-      @article_group = @catalogue_sections.find { |section| section[:intro]["slug"] == params[:group] }
-    end
+    @article_sections = ContentSection.where(kind: "catalogue").order(:position)
+    @article_section = @article_sections.find { |section| section.key == "catalogue-#{params[:section]}" }
+    @page_subtitle = @article_section&.title
+    @catalogue_sections = @article_section ? @article_section.children.includes(content_cards: :article) : []
+    @article_group = @catalogue_sections.find { |section| section.intro_card.slug == params[:group] }
     @selected_topic = params[:topic] if Place::ARTICLE_TOPICS.key?(params[:topic])
     @places = Place.order(:name)
     @places = @places.where(article_topic: @selected_topic) if @selected_topic

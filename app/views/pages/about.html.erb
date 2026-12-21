@@ -22,8 +22,8 @@
 <section class="design-section design-about-features">
   <h2 class="design-right-title">Как устроен проект</h2>
   <div class="design-grid design-grid--three">
-    <% design_cards("о нас").each do |card| %>
-      <%= render "components/M_Card", figma_card: card %>
+    <% content_cards("about").each do |card| %>
+      <%= render "components/M_Card", content_card: card %>
     <% end %>
   </div>
 </section>

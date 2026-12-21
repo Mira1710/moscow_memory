@@ -51,3 +51,5 @@ end
 puts "Добавлено демонстрационных статей: #{created}. Существующие статьи и фотографии сохранены."
 
 load Rails.root.join("db/seeds/mini_app.rb")
+
+load Rails.root.join("db/seeds/content.rb")

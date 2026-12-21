@@ -13,7 +13,7 @@
   <h2>Подписанные петиции</h2>
   <div class="design-grid">
     <% @signed_petitions.each do |petition| %>
-      <%= render "components/M_Card", destination: memory_map_path(mode: "threatened", item: "petition-#{petition.id}"), title: petition.title, description: design_card_description(petition), image: design_card_image(petition) %>
+      <%= render "components/M_Card", destination: memory_map_path(mode: "threatened", item: petition.map_key), title: petition.title, description: content_card_description(petition), image: content_card_image(petition) %>
     <% end %>
   </div>
   <% if @signed_petitions.empty? %>

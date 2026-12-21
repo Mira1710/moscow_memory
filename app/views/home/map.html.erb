@@ -18,7 +18,7 @@
 
   <% unless @mode == "routes" %>
     <div class="atlas-source-comparison">
-      <%= render "components/O_Comparison", before_image: @source_comparison.first["asset"], after_image: @source_comparison.last["asset"], before_label: @source_comparison.first["label"], after_label: @source_comparison.last["label"], variant: "comparison--atlas" %>
+      <%= render "components/O_Comparison", before_image: @source_comparison.before_asset, after_image: @source_comparison.after_asset, before_label: @source_comparison.before_label, after_label: @source_comparison.after_label, variant: "comparison--atlas" %>
     </div>
   <% end %>
 
@@ -38,27 +38,17 @@
       <% if @mode == "threatened" %>
         <%= link_to "Создать петицию →", new_petition_draft_path, class: "A_Button home-button atlas-create" %>
         <div class="O_CardsList atlas-cards" data-memory-map-target="list">
-          <% design_cards("карта: под угрозой double").each_with_index do |card, index| %>
-            <% identifier = index == 0 ? "petition-volkhonka" : "source-petition-#{card['slug']}" %>
-            <button type="button" class="M_Card atlas-card" data-memory-map-target="card" data-place-id="<%= identifier %>" data-name="<%= card['title'] %>" data-action="memory-map#open">
-              <%= render "components/M_Photo", photo: card["image"], label: card["title"] %>
-              <span class="atlas-card-copy"><span class="atlas-card-title"><%= card["title"] %></span><span class="atlas-card-description"><%= card["description"] %></span></span>
-            </button>
-          <% end %>
           <% @map_petitions.each do |petition| %><%= render "petition_card", petition: petition %><% end %>
         </div>
       <% elsif @mode == "routes" %>
         <%= link_to "Создать маршрут →", new_profile_submission_path(kind: "route"), class: "A_Button home-button atlas-create" %>
         <div class="O_CardsList atlas-cards" data-memory-map-target="list">
-          <button type="button" class="M_Card atlas-card" data-memory-map-target="card" data-place-id="route-zamoskvorechye" data-name="Переулки Замоскворечья" data-action="memory-map#open">
-            <%= render "components/M_Photo", photo: design_cards("главная").find { |card| card["title"] == "переулки Замоскворечья" }["image"], label: "Замоскворечье" %>
-            <span class="atlas-card-copy"><span class="atlas-card-title">Переулки Замоскворечья</span><span class="atlas-card-description">Купеческие владения, храмы и тихие переулки. 2 км · 5 остановок</span></span>
-          </button>
-          <% card = design_cards("карта: маршруты double").last %>
-          <button type="button" class="M_Card atlas-card" data-memory-map-target="card" data-place-id="route-kitay-gorod" data-name="<%= card['title'] %>" data-action="memory-map#open">
-            <%= render "components/M_Photo", photo: card["image"], label: card["title"] %>
-            <span class="atlas-card-copy"><span class="atlas-card-title"><%= card["title"] %></span><span class="atlas-card-description"><%= card["description"] %></span></span>
-          </button>
+          <% content_cards("map-routes").each do |card| %>
+            <button type="button" class="M_Card atlas-card" data-memory-map-target="card" data-place-id="<%= card.article.slug %>" data-name="<%= card.title %>" data-action="memory-map#open">
+              <%= render "components/M_Photo", image: card.image_asset, label: card.title %>
+              <span class="atlas-card-copy"><span class="atlas-card-title"><%= card.title %></span><span class="atlas-card-description"><%= card.description %></span></span>
+            </button>
+          <% end %>
         </div>
       <% else %>
         <%= render "components/O_CardsList", places: @places %>
@@ -79,98 +69,51 @@
 </dialog>
 
 <% if @mode == "history" %>
-<% @source_cards.each_with_index do |card, index| %>
-  <% coordinate = @source_coordinates[card["slug"]] || {} %>
-  <% category = (@lost ? %w[public_buildings public_buildings churches churches public_buildings public_buildings] : %w[public_spaces houses public_buildings churches estates industrial])[index] %>
-  <template data-memory-map-target="place" data-place-id="source-<%= card['slug'] %>" data-name="<%= card['title'] %>" data-category="<%= category %>" data-area="ЦАО" data-district="<%= (@lost ? %w[Мещанский Красносельский Басманный Тверской Тверской Тверской] : %w[Тверской Пресненский Тверской Хамовники Тверской Якиманка])[index] %>" data-lost="<%= @lost %>" data-latitude="<%= coordinate['latitude'] %>" data-longitude="<%= coordinate['longitude'] %>" data-icon="<%= asset_path("map_#{category}.svg") %>">
-    <% if card["slug"] == "zaryade" || card["slug"] == "sukhareva-bashnya" %>
-      <% detail = design_detail(card["slug"] == "zaryade" ? "zaryadye" : "sukharev") %>
-      <article class="source-place-article">
-        <div class="source-article-cover"><%= render "components/M_Photo", photo: detail["hero"], label: card["title"] %></div>
-        <%= render "shared/article_body", blocks: detail["intro"] %>
-        <h3>Исторические периоды</h3>
-        <% detail["periods"].each do |period| %><%= render "components/O_ArticlePeriod", period: period %><% end %>
-      </article>
-    <% else %>
-      <article class="source-material"><div class="source-article-cover"><%= render "components/M_Photo", photo: card["image"], label: card["title"] %></div><h2><%= card["title"] %></h2><p><%= card["description"] %></p><%= link_to "Открыть материал →", material_path(card["slug"]), class: "A_Button home-button" %></article>
-    <% end %>
-  </template>
-<% end %>
-<% @places.each do |place| %>
-  <template data-memory-map-target="place" data-place-id="<%= place.id %>"
-            data-category="<%= map_place_category(place) %>" data-icon="<%= map_marker_asset(place) %>"
-            data-name="<%= place.name %>" data-address="<%= place.address %>"
-            data-area="<%= place.administrative_area %>" data-district="<%= place.district %>"
-            data-lost="<%= place.category == "lost" || (place.year_to.present? && place.year_to < Date.current.year) %>"
-            data-threatened="<%= @threatened_ids.include?(place.id) %>"
-            data-latitude="<%= place.latitude %>" data-longitude="<%= place.longitude %>"
-            data-from="<%= place.year_from %>" data-to="<%= place.year_to %>">
-    <%= render "map_article", place: place %>
-  </template>
-<% end %>
-
-  <% if @lost_story_place %>
-    <template data-memory-map-target="place" data-place-id="story-zaryadye" data-name="Торговое Зарядье"
-              data-address="Москва, Зарядье" data-category="public_spaces" data-lost="true" data-threatened="false"
-              data-latitude="<%= @lost_story_place.latitude %>" data-longitude="<%= @lost_story_place.longitude %>"
-              data-icon="<%= map_marker_asset(@lost_story_place) %>">
-      <h2>Торговое Зарядье</h2>
-      <%= image_tag "story-zaryadye-hero.png", alt: "Историческое Зарядье", class: "design-petition-image" %>
-      <% story = design_stories.find { |item| item["slug"] == "zaryadye" } %>
-      <% story["blocks"].each do |block| %>
-        <% if block["heading"] %>
-          <h3><%= block["text"] %></h3>
-        <% else %>
-          <%= simple_format(block["text"]) %>
-        <% end %>
-      <% end %>
-      <%= link_to "Читать статью →", story_path("zaryadye"), class: "A_Button home-button" %>
+  <% @places.each do |place| %>
+    <template data-memory-map-target="place" data-place-id="<%= place.map_key %>"
+              data-category="<%= map_place_category(place) %>" data-icon="<%= map_marker_asset(place) %>"
+              data-name="<%= place.name %>" data-address="<%= place.address %>"
+              data-area="<%= place.administrative_area %>" data-district="<%= place.district %>"
+              data-lost="<%= place.lost_on_map? %>" data-threatened="<%= @threatened_ids.include?(place.id) %>"
+              data-latitude="<%= place.latitude %>" data-longitude="<%= place.longitude %>"
+              data-from="<%= place.year_from %>" data-to="<%= place.year_to %>">
+      <%= render "map_article", place: place %>
     </template>
   <% end %>
 <% elsif @mode == "threatened" %>
-  <% design_cards("карта: под угрозой double").drop(1).each do |card| %>
-    <template data-memory-map-target="place" data-place-id="source-petition-<%= card['slug'] %>" data-name="<%= card['title'] %>" data-category="houses" data-icon="<%= map_category_asset("houses") %>" data-area="ЦАО" data-lost="false" data-threatened="true" data-latitude="" data-longitude="">
-      <article class="source-material"><div class="source-article-cover"><%= render "components/M_Photo", photo: card["image"], label: card["title"] %></div><h2><%= card["title"] %></h2><p><%= card["description"] %></p></article>
-    </template>
-  <% end %>
-  <template data-memory-map-target="place" data-place-id="petition-volkhonka" data-name="Дома на Волхонке" data-category="houses" data-icon="<%= map_category_asset("houses") %>" data-area="ЦАО" data-lost="false" data-threatened="true" data-latitude="" data-longitude="">
-    <%= render "source_petition_article" %>
-  </template>
   <% @map_petitions.each do |petition| %>
     <% place = petition.place %>
-    <template data-memory-map-target="place" data-place-id="petition-<%= petition.id %>"
+    <template data-memory-map-target="place" data-place-id="<%= petition.map_key %>"
               data-name="<%= petition.title %>" data-address="<%= petition.address %>"
               data-category="<%= place ? map_place_category(place) : "uncategorized" %>"
               data-icon="<%= map_marker_asset(place) if place %>"
               data-latitude="<%= place&.latitude %>" data-longitude="<%= place&.longitude %>"
               data-area="<%= place&.administrative_area %>" data-district="<%= place&.district %>"
               data-lost="false" data-threatened="true">
-      <%= render "petition_article", petition: petition %>
+      <% if petition.seed_key == "site-doma-na-volkhonke" %>
+        <%= render "source_petition_article", petition: petition %>
+      <% else %>
+        <%= render "petition_article", petition: petition %>
+      <% end %>
     </template>
   <% end %>
 <% elsif @mode == "routes" %>
-  <template data-memory-map-target="place" data-place-id="route-kitay-gorod" data-category="uncategorized" data-name="От Китай-города до Покровки" data-area="ЦАО" data-district="Басманный" data-lost="false" data-latitude="" data-longitude="">
-    <% card = design_cards("карта: маршруты double").last %>
-    <article class="source-material"><div class="source-article-cover"><%= render "components/M_Photo", photo: card["image"], label: card["title"] %></div><h2><%= card["title"] %></h2><p><%= card["description"] %></p></article>
-  </template>
-  <template data-memory-map-target="place" data-place-id="route-zamoskvorechye" data-category="uncategorized" data-name="Переулки Замоскворечья" data-address="Москва" data-area="ЦАО" data-district="Якиманка" data-lost="false" data-latitude="55.7414" data-longitude="37.6263">
-    <%= render "route_article", source_route: true %>
-  </template>
-  <template data-memory-map-target="place" data-place-id="route-city-layers" data-category="uncategorized"
-            data-name="<%= MiniAppRoute::TITLE %>" data-address="Москва" data-lost="false"
-            data-latitude="" data-longitude="">
+  <% content_cards("map-routes").each do |card| %>
+    <template data-memory-map-target="place" data-place-id="<%= card.article.slug %>" data-category="uncategorized" data-name="<%= card.title %>" data-area="ЦАО" data-lost="false" data-latitude="" data-longitude="">
+      <% if card.article.detail_key == "route" %>
+        <%= render "route_article", source_route: true %>
+      <% else %>
+        <article class="source-material"><div class="source-article-cover"><%= render "components/M_Photo", image: card.image_asset, label: card.title %></div><h2><%= card.title %></h2><p><%= card.description %></p></article>
+      <% end %>
+    </template>
+  <% end %>
+  <template data-memory-map-target="place" data-place-id="route-city-layers" data-category="uncategorized" data-name="<%= MiniAppRoute::TITLE %>" data-address="Москва" data-lost="false" data-latitude="" data-longitude="">
     <%= render "route_article" %>
   </template>
-<% end %>
-
-<% if @mode == "routes" %>
-  <% design_detail("route")["stops"].each_with_index do |stop, index| %>
-    <% coordinate = @source_coordinates["route-#{index + 1}"] || {} %>
-    <template data-memory-map-target="place" data-place-id="source-route-stop-<%= index %>" data-parent-id="route-zamoskvorechye" data-name="<%= stop['title'] %>" data-category="uncategorized" data-lost="false" data-marker-label="<%= index + 1 %>" data-latitude="<%= coordinate['latitude'] %>" data-longitude="<%= coordinate['longitude'] %>"></template>
+  <% @source_route.route_stops.each_with_index do |stop, index| %>
+    <template data-memory-map-target="place" data-place-id="source-route-stop-<%= index %>" data-parent-id="route-zamoskvorechye" data-name="<%= stop.title %>" data-category="uncategorized" data-lost="false" data-marker-label="<%= index + 1 %>" data-latitude="<%= stop.latitude %>" data-longitude="<%= stop.longitude %>"></template>
   <% end %>
   <% @route_stops.each_with_index do |stop, index| %>
-    <template data-memory-map-target="place" data-place-id="route-stop-<%= stop[:key] %>" data-parent-id="route-city-layers"
-              data-name="<%= MiniAppRoute::TITLE %>" data-address="Москва" data-category="uncategorized" data-lost="false"
-              data-marker-label="<%= index + 1 %>" data-latitude="<%= stop[:place].latitude %>" data-longitude="<%= stop[:place].longitude %>"></template>
+    <template data-memory-map-target="place" data-place-id="route-stop-<%= stop[:key] %>" data-parent-id="route-city-layers" data-name="<%= MiniAppRoute::TITLE %>" data-address="Москва" data-category="uncategorized" data-lost="false" data-marker-label="<%= index + 1 %>" data-latitude="<%= stop[:place].latitude %>" data-longitude="<%= stop[:place].longitude %>"></template>
   <% end %>
 <% end %>

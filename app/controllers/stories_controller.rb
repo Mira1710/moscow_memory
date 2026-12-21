@@ -2,19 +2,16 @@ class StoriesController < ApplicationController
   layout "design"
 
   def material
-    catalogue = JSON.parse(File.read(Rails.root.join("config/design_cards.json")))
-    @material = catalogue.values.flatten.find { |card| card["slug"] == params[:id] }
-    raise ActiveRecord::RecordNotFound unless @material
+    @material = Article.find_by!(slug: params[:id])
     @page_title = "Статьи"
-    @page_subtitle = @material["title"]
+    @page_subtitle = @material.title
   end
 
   def show
-    @story = helpers.design_stories.find { |story| story["slug"] == params[:id] }
-    raise ActiveRecord::RecordNotFound unless @story
+    @story = Article.where(kind: %w[district vanished archive]).find_by!(slug: params[:id])
     @page_title = "Статьи"
-    @page_subtitle = @story["screen"].delete_prefix("статья: ")
+    @page_subtitle = @story.header_label
     @related_places = Place.order(:name).limit(4)
-    @arbat = JSON.parse(File.read(Rails.root.join("config/design_arbat.json"))) if @story["slug"] == "arbat"
+    @arbat = @story if @story.slug == "arbat"
   end
 end

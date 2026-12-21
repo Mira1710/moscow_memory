@@ -4,9 +4,7 @@ class SavedRoute < ApplicationRecord
   validate :known_route
 
   def self.catalogue
-    catalogue = YAML.safe_load_file(Rails.root.join("config/walking_routes.yml"))
-    cards = catalogue.fetch("sections").flat_map { |section| section.fetch("cards") }
-    cards.index_by { |card| card.fetch("image") }
+    Article.where(kind: "walking_route").index_by(&:legacy_route_key)
   end
 
   def card

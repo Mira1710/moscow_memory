@@ -2,11 +2,11 @@
 
   <h2><%= petition.title %></h2>
   <p><%= petition.address %></p>
-  <% if petition.place&.image.present? %>
-    <%= image_tag petition.place.image.url, alt: petition.place_name, class: "design-petition-image" %>
+  <% if content_card_image(petition).present? %>
+    <%= image_tag content_card_image(petition), alt: petition.place_name, class: "design-petition-image" %>
   <% end %>
   <%= simple_format(petition.description) %>
-  <% if petition.place %>
+  <% if petition.place && !petition.seed_key.to_s.start_with?("site-") %>
     <h3>История места</h3>
     <%= link_to "Открыть статью →", place_path(petition.place), class: "A_Button home-button" %>
     <%= render "map_article", place: petition.place %>
@@ -16,7 +16,7 @@
   <div class="design-petition-support">
     <p><b data-petition-target="count"><%= number_with_delimiter(petition.signatures.size + petition.demo_supporters_count, delimiter: " ") %></b> человек подписали петицию</p>
     <%= button_to "Поддержать сохранение", support_petition_path(petition), class: "A_Button design-primary", form: { data: { turbo: false, action: "submit->petition#submit" } } %>
-    <button class="A_Button home-button" type="button" data-action="memory-map#share" data-url="<%= memory_map_url(mode: "threatened", item: "petition-#{petition.id}", view: "full") %>">Поделиться</button>
+    <button class="A_Button home-button" type="button" data-action="memory-map#share" data-url="<%= memory_map_url(mode: "threatened", item: petition.map_key, view: "full") %>">Поделиться</button>
     <p class="design-share-status" role="status"></p>
   </div>
     <h3>Адресат петиции</h3>

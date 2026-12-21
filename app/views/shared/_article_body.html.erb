@@ -1,13 +1,13 @@
 <div class="source-article-body">
   <% blocks.each do |block| %>
-    <% if block["type"] == "image" %>
-      <figure class="source-article-photo <%= 'source-article-photo--half' if block['width'] < 800 %>">
-        <%= render "components/M_Photo", photo: block["image"], label: "Архивное изображение места" %>
+    <% if block.kind == "image" %>
+      <figure class="source-article-photo <%= "source-article-photo--half" if block.half_width? %>">
+        <%= render "components/M_Photo", image: block.image_asset, label: block.caption.presence || "Архивное изображение места" %>
       </figure>
-    <% elsif block["type"] == "heading" %>
-      <h3><%= block["text"] %></h3>
-    <% elsif block["text"].present? && block["text"] != "Описание фото" %>
-      <div class="source-article-text <%= 'source-article-text--half' if block['width'] < 800 %>"><%= simple_format(block["text"]) %></div>
+    <% elsif block.kind == "heading" %>
+      <h3><%= block.text %></h3>
+    <% elsif block.text.present? && block.text != "Описание фото" %>
+      <div class="source-article-text <%= "source-article-text--half" if block.half_width? %>"><%= simple_format(block.text) %></div>
     <% end %>
   <% end %>
 </div>

@@ -10,6 +10,13 @@ class MiniAppPetition < ApplicationRecord
   validates :demo_supporters_count, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validate :petition_link
 
+  def map_key
+    return "petition-volkhonka" if seed_key == "site-doma-na-volkhonke"
+    return place.article.slug if place&.article&.kind == "petition"
+
+    "petition-#{id}"
+  end
+
   private
 
   def petition_link

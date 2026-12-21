@@ -1,4 +1,4 @@
-<% cards = design_cards("главная") %>
+<% archive_cards = content_cards("home-archive") %>
 <%= render "components/M_Menu" %>
 
 <main class="home-main">
@@ -17,9 +17,12 @@
   <% if @query.present? %>
     <section class="home-search-results" id="search-results" aria-labelledby="search-title">
       <h2 id="search-title">Результаты поиска</h2>
-      <% if @search_results.any? %>
+      <% if @search_results.any? || @article_search_results.any? %>
         <ul><% @search_results.each do |place| %>
           <li><%= link_to place.name, place_path(place) %><span><%= place.address %></span></li>
+        <% end %>
+        <% @article_search_results.each do |article| %>
+          <li><%= link_to article.title, material_path(article.slug) %></li>
         <% end %></ul>
       <% else %><p>По запросу «<%= @query %>» ничего не найдено. Попробуйте другое название или адрес.</p><% end %>
     </section>
@@ -34,8 +37,8 @@
         <h2 id="explore-title">Исследуйте город</h2>
         <p>Карта демонстрирует перемены знакомых мест и формирование современного облика города. Внесённые в архив метки разбиты на категории, а их появление можно отследить с помощью таймлайна времени, исторического периода и архитектурного стиля.</p>
         <div class="home-cards home-cards--three">
-          <% cards.select { |card| card["y"] < 900 }.each do |card| %>
-            <%= render "components/M_Card", figma_card: card %>
+          <% content_cards("home-explore").each do |card| %>
+            <%= render "components/M_Card", content_card: card %>
           <% end %>
         </div>
         <%= link_to memory_map_path, class: "A_Button home-button" do %>Исследовать историю <span aria-hidden="true">→</span><% end %>
@@ -50,8 +53,8 @@
         <h2 id="walks-title">Маршруты</h2>
         <p>Открывайте Москву через тематические онлайн-прогулки, исследуя историю мест через статьи и архив, а также делитесь своими любимыми местами</p>
         <div class="home-cards home-cards--two">
-          <% cards.select { |card| card["y"] > 1200 && card["y"] < 1800 }.each do |card| %>
-            <%= render "components/M_Card", figma_card: card, destination: memory_map_path(mode: "routes", item: "route-zamoskvorechye") %>
+          <% content_cards("home-routes").each do |card| %>
+            <%= render "components/M_Card", content_card: card, destination: memory_map_path(mode: "routes", item: "route-zamoskvorechye") %>
           <% end %>
         </div>
         <%= link_to memory_map_path(mode: "routes"), class: "A_Button home-button" do %>Пройти маршрут <span aria-hidden="true">→</span><% end %>
@@ -64,8 +67,8 @@
         <h2 id="districts-title">Районы</h2>
         <p>У каждого района свой характер и ритм жизни. В статьях разбираемся, как Москва росла и менялась.</p>
         <div class="home-cards home-cards--five">
-          <% cards.select { |card| card["y"] == 2116 }.each do |card| %>
-            <%= render "components/M_Card", figma_card: card %>
+          <% content_cards("home-districts").each do |card| %>
+            <%= render "components/M_Card", content_card: card %>
           <% end %>
         </div>
       </section>
@@ -73,8 +76,8 @@
         <h2 id="vanished-title">Исчезнувшее</h2>
         <p>Здания, улицы и целые кварталы исчезают, но их историю можно восстановить по фотографиям, картам и документам.<br>Мы исследуем причины сносов, судьбы архитектурных памятников и то, как утрата отдельных объектов поменяла облик Москвы.</p>
         <div class="home-cards home-cards--two">
-          <% cards.select { |card| card["y"] == 2459 }.each do |card| %>
-            <%= render "components/M_Card", figma_card: card %>
+          <% content_cards("home-lost").each do |card| %>
+            <%= render "components/M_Card", content_card: card %>
           <% end %>
         </div>
       </section>
@@ -84,7 +87,7 @@
         <div class="home-archive-grid">
           <% [["Фото", "photo", "photography", "Загрузить фото"], ["Документы", "map", "maps", "Загрузить документ"], ["Звуки", "sound", "sounds", "Загрузить звук"]].each_with_index do |(label, kind, topic, button), index| %>
             <div class="home-archive-item">
-              <%= render "components/M_Card", figma_card: cards.select { |card| card["y"] == 2784 }[index], destination: articles_path(topic: topic) %>
+              <%= render "components/M_Card", content_card: archive_cards[index], destination: articles_path(topic: topic) %>
               <%= link_to new_profile_submission_path(kind: kind), class: "A_Button home-button" do %><%= button %> <span aria-hidden="true">→</span><% end %>
             </div>
           <% end %>
@@ -127,8 +130,8 @@
           <%= link_to "Подписать петицию", memory_map_path(mode: "threatened"), class: "A_Button home-button home-petition-button" %>
         </div>
         <div class="home-cards home-cards--two">
-          <% cards.select { |card| card["y"] >= 3763 }.each do |card| %>
-            <%= render "components/M_Card", figma_card: card, destination: (card["title"] == "Дома на Волхонке" ? memory_map_path(mode: "threatened", item: "petition-volkhonka", view: "full") : design_card_destination(card)) %>
+          <% content_cards("home-threatened").each do |card| %>
+            <%= render "components/M_Card", content_card: card, destination: (card.title == "Дома на Волхонке" ? memory_map_path(mode: "threatened", item: "petition-volkhonka", view: "full") : content_card_destination(card)) %>
           <% end %>
         </div>
       </div>

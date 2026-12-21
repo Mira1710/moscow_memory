@@ -1,7 +1,7 @@
 <button type="button" class="M_Card place-link atlas-card" data-memory-map-target="card"
-        data-place-id="petition-<%= petition.id %>" data-name="<%= petition.title %>"
+        data-place-id="<%= petition.map_key %>" data-name="<%= petition.title %>"
         data-action="memory-map#open" aria-controls="memory-article" aria-expanded="false">
-  <% if petition.place&.image.present? %><%= image_tag petition.place.image.url, alt: "", class: "atlas-card-image" %>
+  <% if content_card_image(petition).present? %><%= image_tag content_card_image(petition), alt: "", class: "atlas-card-image" %>
   <% else %><span class="atlas-card-image atlas-card-placeholder" aria-hidden="true"></span><% end %>
   <span class="atlas-card-copy"><span class="atlas-card-title"><%= petition.title %></span><span class="atlas-card-description"><%= truncate(petition.description, length: 130) %></span></span>
 </button>

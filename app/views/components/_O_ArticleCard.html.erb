@@ -1,13 +1,13 @@
 <article class="O_ArticleCard arbat-object">
-  <%= image_tag card["image"], alt: card["title"], loading: "lazy" %>
-  <h3><%= card["title"] %></h3>
+  <%= image_tag card.image_asset, alt: card.title, loading: "lazy" %>
+  <h3><%= card.title %></h3>
   <dl>
-    <% card["facts"].each do |fact| %>
-      <dt><%= fact["label"] %></dt>
-      <dd><%= fact["value"] %></dd>
+    <% card.children.each do |fact| %>
+      <dt><%= fact.label %></dt>
+      <dd><%= fact.text %></dd>
     <% end %>
   </dl>
-  <%= simple_format(card["body"]) %>
+  <%= simple_format(card.text) %>
   <% if local_assigns[:petition_link] %>
     <%= link_to "Перейти к петиции →", memory_map_path(mode: "threatened"), class: "A_Button home-button arbat-petition-link" %>
   <% end %>

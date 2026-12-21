@@ -8,6 +8,6 @@
 <div class="design-grid">
   <% @places.each do |place| %>
     <%= render "components/M_Card", destination: place_path(place), title: place.name,
-        description: design_card_description(place), image: design_card_image(place) %>
+        description: content_card_description(place), image: content_card_image(place) %>
   <% end %>
 </div>

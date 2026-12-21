@@ -4,7 +4,7 @@
       <div class="design-section-heading"><h2>Избранное</h2><%= link_to "Создать", new_petition_draft_path, class: "A_Link" %><%= link_to "К разделу →", profile_path(tab: "favorites") %></div>
       <div class="design-grid">
         <% @favorites.first(4).each do |place| %>
-          <%= render "components/M_Card", destination: place_path(place), title: place.name, image: design_card_image(place), description: design_card_description(place) %>
+          <%= render "components/M_Card", destination: place_path(place), title: place.name, image: content_card_image(place), description: content_card_description(place) %>
         <% end %>
       </div>
       <% if @favorites.empty? %>
@@ -15,7 +15,7 @@
       <div class="design-section-heading"><h2>Петиции</h2><%= link_to "К разделу →", profile_path(tab: "petitions") %></div>
       <div class="design-grid">
         <% @signed_petitions.first(4).each do |petition| %>
-          <%= render "components/M_Card", destination: memory_map_path(mode: "threatened", item: "petition-#{petition.id}"), title: petition.title, description: design_card_description(petition), image: design_card_image(petition) %>
+          <%= render "components/M_Card", destination: memory_map_path(mode: "threatened", item: petition.map_key), title: petition.title, description: content_card_description(petition), image: content_card_image(petition) %>
         <% end %>
       </div>
       <% if @signed_petitions.empty? %>
@@ -37,7 +37,7 @@
       <div class="design-section-heading"><h2>Архив</h2><%= link_to "Загрузить →", new_profile_submission_path(kind: "photo") %></div>
       <div class="design-grid">
         <% @submissions.reject { |item| %w[route petition].include?(item.kind) }.first(2).each do |item| %>
-          <%= render "components/M_Card", destination: profile_path(tab: "overview"), title: item.title, description: item.description, image: design_card_image(item), tag: ProfileSubmission::STATUSES[item.status] %>
+          <%= render "components/M_Card", destination: profile_path(tab: "overview"), title: item.title, description: item.description, image: content_card_image(item), tag: ProfileSubmission::STATUSES[item.status] %>
         <% end %>
       </div>
       <% if @submissions.none? { |item| %w[photo map sound].include?(item.kind) } %>
